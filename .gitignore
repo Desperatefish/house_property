@@ -4,3 +4,5 @@ data/*.db-shm
 data/*.db-wal
 .env
 *.log
+买房资料.zip
+买房资料/

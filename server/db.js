@@ -1,12 +1,38 @@
 const Database = require('better-sqlite3');
+const fs = require('fs');
 const path = require('path');
 
-const DB_PATH = path.join(__dirname, '..', 'data', 'house.db');
+const DB_PATH = process.env.HOUSE_DB_PATH || path.join(__dirname, '..', 'data', 'house.db');
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+
 const db = new Database(DB_PATH);
 
 // WAL mode for better concurrent read performance
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
+
+function addColumnIfMissing(table, column, definition) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all();
+  if (!cols.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
+function safeJsonParse(str, fallback) {
+  if (!str) return fallback;
+  if (typeof str === 'object') return str;
+  try {
+    return JSON.parse(str);
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function toNullableNumber(val) {
+  if (val === null || val === undefined || val === '') return null;
+  const n = Number(val);
+  return Number.isFinite(n) ? n : null;
+}
 
 // ===== Schema =====
 function initSchema() {
@@ -37,11 +63,13 @@ function initSchema() {
     );
   `);
 
-  try {
-    db.exec("ALTER TABLE properties ADD COLUMN property_type TEXT DEFAULT '二手房'");
-  } catch (e) {
-    // Column might already exist
-  }
+  addColumnIfMissing('properties', 'property_type', "TEXT DEFAULT '二手房'");
+  addColumnIfMissing('properties', 'address', "TEXT DEFAULT ''");
+  addColumnIfMissing('properties', 'district', "TEXT DEFAULT ''");
+  addColumnIfMissing('properties', 'plate', "TEXT DEFAULT ''");
+  addColumnIfMissing('properties', 'lng', 'REAL');
+  addColumnIfMissing('properties', 'lat', 'REAL');
+  addColumnIfMissing('properties', 'distance_cache', "TEXT DEFAULT '{}'");
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS checklist_sections (
@@ -65,7 +93,30 @@ function initSchema() {
       content TEXT,
       created_at TEXT DEFAULT (datetime('now','localtime'))
     );
+
+    CREATE TABLE IF NOT EXISTS anchors (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      icon TEXT DEFAULT '📍',
+      color TEXT DEFAULT '#3b82f6',
+      address TEXT DEFAULT '',
+      district TEXT DEFAULT '',
+      lng REAL,
+      lat REAL,
+      sort_order INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now','localtime'))
+    );
   `);
+
+  const anchorCount = db.prepare('SELECT COUNT(*) AS cnt FROM anchors').get().cnt;
+  if (anchorCount === 0) {
+    const insertAnchor = db.prepare(
+      'INSERT INTO anchors (name, icon, color, address, district, lng, lat, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+    insertAnchor.run('我家', '🏠', '#3b82f6', '', '', null, null, 0);
+    insertAnchor.run('女朋友家', '💕', '#f43f5e', '', '', null, null, 1);
+    insertAnchor.run('我的公司', '💼', '#f59e0b', '', '', null, null, 2);
+  }
 }
 
 // ===== Helpers =====
@@ -84,7 +135,13 @@ function rowToProperty(row) {
     decoration: row.decoration,
     buildingType: row.building_type,
     propertyType: row.property_type || '二手房',
-    tags: row.tags ? JSON.parse(row.tags) : [],
+    address: row.address || '',
+    district: row.district || '',
+    plate: row.plate || '',
+    lng: toNullableNumber(row.lng),
+    lat: toNullableNumber(row.lat),
+    distanceCache: safeJsonParse(row.distance_cache, {}),
+    tags: safeJsonParse(row.tags, []),
     notes: row.notes,
     favorite: !!row.favorite,
     addedDate: row.added_date
@@ -95,7 +152,7 @@ function propertyToParams(p) {
   return {
     name: p.name,
     layout: p.layout || '',
-    area: p.area || 0,
+    area: Number(p.area) || 0,
     price: p.price,
     orientation: p.orientation || '',
     floor: p.floor || '',
@@ -105,7 +162,16 @@ function propertyToParams(p) {
     decoration: p.decoration || '',
     building_type: p.buildingType || '',
     property_type: p.propertyType || '二手房',
-    tags: JSON.stringify(p.tags || []),
+    address: p.address || '',
+    district: p.district || '',
+    plate: p.plate || '',
+    lng: toNullableNumber(p.lng),
+    lat: toNullableNumber(p.lat),
+    distance_cache:
+      typeof p.distanceCache === 'string'
+        ? p.distanceCache
+        : JSON.stringify(p.distanceCache || {}),
+    tags: typeof p.tags === 'string' ? p.tags : JSON.stringify(p.tags || []),
     notes: p.notes || '',
     favorite: p.favorite ? 1 : 0,
     rating_location: 0,
@@ -115,7 +181,21 @@ function propertyToParams(p) {
   };
 }
 
+function rowToAnchor(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    icon: row.icon || '📍',
+    color: row.color || '#3b82f6',
+    address: row.address || '',
+    district: row.district || '',
+    lng: toNullableNumber(row.lng),
+    lat: toNullableNumber(row.lat),
+    sortOrder: row.sort_order || 0
+  };
+}
+
 // Init
 initSchema();
 
-module.exports = { db, rowToProperty, propertyToParams };
+module.exports = { db, rowToProperty, propertyToParams, rowToAnchor, safeJsonParse };

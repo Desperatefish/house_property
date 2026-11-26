@@ -1,6 +1,62 @@
 const express = require('express');
 const router = express.Router();
-const { db, rowToProperty, propertyToParams } = require('../db');
+const { db, rowToProperty, propertyToParams, rowToAnchor } = require('../db');
+const { resolvePlate } = require('../nanjingPlates');
+const amap = require('../amap');
+
+async function enrichLocationAndDistances(propInput, existingProp = null) {
+  const merged = existingProp ? { ...existingProp, ...propInput } : { ...propInput };
+  const hasCoords = Number.isFinite(Number(merged.lng)) && Number.isFinite(Number(merged.lat));
+
+  if (hasCoords) {
+    merged.lng = Number(merged.lng);
+    merged.lat = Number(merged.lat);
+  }
+
+  // 若坐标存在或名称有变化且区/片区为空，自动补全片区
+  if (!merged.district || !merged.plate) {
+    const resolved = resolvePlate({
+      lng: hasCoords ? merged.lng : null,
+      lat: hasCoords ? merged.lat : null,
+      district: merged.district,
+      name: merged.name,
+      metro: merged.metro,
+      address: merged.address
+    });
+    if (!merged.district && resolved.district) merged.district = resolved.district;
+    if (!merged.plate && resolved.plate) merged.plate = resolved.plate;
+  }
+
+  // 坐标变化或首次带坐标保存时，自动计算各锚点距离（有高德 Key 时顺带算驾车与地铁，以及最近地铁站）
+  const coordsChanged =
+    !existingProp ||
+    merged.lng !== existingProp.lng ||
+    merged.lat !== existingProp.lat;
+
+  if (hasCoords && (coordsChanged || propInput.refreshRoutes)) {
+    const anchors = db.prepare('SELECT * FROM anchors ORDER BY sort_order, id').all().map(rowToAnchor);
+    merged.distanceCache = await amap.computePropertyDistances(merged, anchors, {
+      includeRoutes: propInput.refreshRoutes !== false
+    });
+  } else if (!hasCoords && existingProp && existingProp.lng !== null && merged.lng === null) {
+    merged.distanceCache = {};
+  }
+
+  const shouldAutoMetro =
+    hasCoords &&
+    amap.hasWebKey() &&
+    propInput.refreshMetro !== false &&
+    (propInput.refreshMetro === true || !merged.metro || (coordsChanged && !propInput.metro));
+
+  if (shouldAutoMetro) {
+    const metroRes = await amap.findNearestMetro(merged.lng, merged.lat);
+    if (metroRes && metroRes.text) {
+      merged.metro = metroRes.text;
+    }
+  }
+
+  return merged;
+}
 
 // GET /api/properties - 获取全部房源
 router.get('/', (req, res) => {
@@ -9,56 +65,72 @@ router.get('/', (req, res) => {
 });
 
 // POST /api/properties - 新增房源
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
   const p = req.body;
   if (!p.name || !p.price) {
     return res.status(400).json({ error: '小区名称和总价为必填' });
   }
 
-  const params = propertyToParams(p);
-  const info = db.prepare(`
-    INSERT INTO properties (name, layout, area, price, orientation, floor, metro,
-      year_built, property_years, decoration, building_type, property_type, tags, notes, favorite,
-      rating_location, rating_quality, rating_value, added_date)
-    VALUES (@name, @layout, @area, @price, @orientation, @floor, @metro,
-      @year_built, @property_years, @decoration, @building_type, @property_type, @tags, @notes, @favorite,
-      @rating_location, @rating_quality, @rating_value, @added_date)
-  `).run(params);
+  try {
+    const enriched = await enrichLocationAndDistances(p, null);
+    const params = propertyToParams(enriched);
+    const info = db.prepare(`
+      INSERT INTO properties (name, layout, area, price, orientation, floor, metro,
+        year_built, property_years, decoration, building_type, property_type,
+        address, district, plate, lng, lat, distance_cache,
+        tags, notes, favorite, rating_location, rating_quality, rating_value, added_date)
+      VALUES (@name, @layout, @area, @price, @orientation, @floor, @metro,
+        @year_built, @property_years, @decoration, @building_type, @property_type,
+        @address, @district, @plate, @lng, @lat, @distance_cache,
+        @tags, @notes, @favorite, @rating_location, @rating_quality, @rating_value, @added_date)
+    `).run(params);
 
-  const row = db.prepare('SELECT * FROM properties WHERE id = ?').get(info.lastInsertRowid);
-  res.status(201).json(rowToProperty(row));
+    const row = db.prepare('SELECT * FROM properties WHERE id = ?').get(info.lastInsertRowid);
+    res.status(201).json(rowToProperty(row));
+  } catch (err) {
+    console.error('POST /api/properties error:', err);
+    res.status(500).json({ error: '保存失败: ' + err.message });
+  }
 });
 
 // PUT /api/properties/:id - 更新房源
-router.put('/:id', (req, res) => {
-  const id = parseInt(req.params.id);
-  const existing = db.prepare('SELECT * FROM properties WHERE id = ?').get(id);
-  if (!existing) return res.status(404).json({ error: '房源不存在' });
+router.put('/:id', async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const existingRow = db.prepare('SELECT * FROM properties WHERE id = ?').get(id);
+  if (!existingRow) return res.status(404).json({ error: '房源不存在' });
 
-  const p = req.body;
-  const params = propertyToParams({ ...rowToProperty(existing), ...p });
+  try {
+    const existingProp = rowToProperty(existingRow);
+    const enriched = await enrichLocationAndDistances(req.body, existingProp);
+    const params = propertyToParams(enriched);
 
-  db.prepare(`
-    UPDATE properties SET
-      name = @name, layout = @layout, area = @area, price = @price,
-      orientation = @orientation, floor = @floor, metro = @metro,
-      year_built = @year_built, property_years = @property_years,
-      decoration = @decoration, building_type = @building_type,
-      property_type = @property_type,
-      tags = @tags, notes = @notes, favorite = @favorite,
-      rating_location = @rating_location, rating_quality = @rating_quality,
-      rating_value = @rating_value, added_date = @added_date,
-      updated_at = datetime('now','localtime')
-    WHERE id = ?
-  `).run(params, id);
+    db.prepare(`
+      UPDATE properties SET
+        name = @name, layout = @layout, area = @area, price = @price,
+        orientation = @orientation, floor = @floor, metro = @metro,
+        year_built = @year_built, property_years = @property_years,
+        decoration = @decoration, building_type = @building_type,
+        property_type = @property_type,
+        address = @address, district = @district, plate = @plate,
+        lng = @lng, lat = @lat, distance_cache = @distance_cache,
+        tags = @tags, notes = @notes, favorite = @favorite,
+        rating_location = @rating_location, rating_quality = @rating_quality,
+        rating_value = @rating_value, added_date = @added_date,
+        updated_at = datetime('now','localtime')
+      WHERE id = ?
+    `).run(params, id);
 
-  const row = db.prepare('SELECT * FROM properties WHERE id = ?').get(id);
-  res.json(rowToProperty(row));
+    const row = db.prepare('SELECT * FROM properties WHERE id = ?').get(id);
+    res.json(rowToProperty(row));
+  } catch (err) {
+    console.error('PUT /api/properties/:id error:', err);
+    res.status(500).json({ error: '更新失败: ' + err.message });
+  }
 });
 
 // DELETE /api/properties/:id - 删除房源
 router.delete('/:id', (req, res) => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(req.params.id, 10);
   const info = db.prepare('DELETE FROM properties WHERE id = ?').run(id);
   if (info.changes === 0) return res.status(404).json({ error: '房源不存在' });
   res.json({ success: true });

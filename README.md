@@ -1,164 +1,123 @@
-# 🏠 买房决策看板
+# 🏠 买房决策看板 · 南京
 
-南京买房决策跟踪系统，支持房源对比、财务测算、看房清单、时间线记录。部署到云服务器后，手机随时访问，两人共享数据。
+面向两人共同买房的南京购房决策系统：支持预算边界设定、双视图房源筛选、横排 PK、南京现行政策月供税费测算、高德地图板块识别、多锚点通勤测算与时间线记录。支持白天（暖白纸感）/ 夜间（深蓝科技风）一键切换，部署到云服务器后手机与电脑随时共享数据。
 
-## 功能一览
+## 核心功能
 
-- **🏘️ 房源管理** — 添加/编辑/删除房源，收藏标记，星级评分，看房笔记
-- **🕐 房龄展示** — 自动计算房龄，彩色标签（≤5年次新 / 6-10年适中 / >15年老旧）
-- **📊 多维对比** — 总价、单价、面积、房龄、建筑类型、装修状态、月供一表对比
-- **🧮 月供计算** — 首套、夫妻公积金组合贷。公积金 2.6%（5年以上政策利率），商贷默认 3.05%（5年期 LPR 3.50%−45BP，可改成银行报价）。家庭公积金按 100 万封顶，首付低于总价 20% 会提示。契税按家庭唯一住房：≤140㎡ 为 1%，更大为 1.5%。二手房另计买方中介费 1.2%，新房不计
-- **✅ 看房清单** — 看房前准备、实地关注点、费用确认、贷款办理四类待办
-- **📅 时间线** — 记录买房历程，支持 `标题：内容` 格式自动解析
-- **📥 导入导出** — JSON格式数据备份与恢复
-- **🔀 排序筛选** — 按总价/单价/面积/房龄升降序排列
+- **💰 预算与购买力边界栏**
+  - 顶部直设「首付预算」「公积金申请」「月供承受上限」，实时反算理论最高总价参考及预算内房源数量。
+  - 所有房源自动标注 `✅ 预算内` / `⚠️ 超月供` / `⚠️ 首付低于门槛`。
+- **🏘️ 房源双视图（决策卡片 / 紧凑清单）**
+  - **决策卡片**：直接展示挂牌总价（单价）、预估月供、上车总现金、户型面积、南京片区、最近地铁站步行距离、到各常用锚点的驾车/公共交通耗时，笔记支持点击展开内联编辑。
+  - **紧凑清单**：高密度表格一屏浏览全部房源，支持按关键词、南京片区、收藏、预算内筛选，以及按价格/月供/单价/房龄或到锚点距离/两点最折中排序。
+- **⚖️ 横排 PK**
+  - 可勾选 2～5 套房源进行纵向指标对比（默认对比收藏房源），高亮各项最优值。
+- **🗺️ 地图、片区识别与多锚点通勤**
+  - 支持配置「我家」「女朋友家」「我的公司」等常用地点锚点（支持搜索定位或直接在地图上点选）。
+  - 接入高德地图 JS API 2.0 + Web 服务，自动识别南京行政区与房产片区（九龙湖、百家湖、东山、青龙山国际新城、科学园/竹山路等 24 个板块），自动测算最近地铁口及真实步行距离，并计算/缓存驾车距离耗时与公共交通耗时。
+  - 未配置高德 Key 时自动降级为本地 Leaflet 浅色/反色瓦片地图 + 内置南京地标与直线距离测算。
+- **🧮 南京买房政策计算器**
+  - 覆盖首套/二套切换、组合贷/纯商贷 15% 首付（纯公积金 20%、公积金 ≤ 总价 80%）、5 年以上/以下公积金利率（首套 2.6% / 2.1%，二套 3.075% / 2.525%）、商业贷款 LPR 参考利率可调。
+  - 支持多子女/绿建/改善型上浮（+20% / 叠加）及青年人才房票新房翻倍口径，可选填双方月缴存基数按南京还贷能力公式 `(基数1+基数2) × 0.2 × 12 × 年限` 核对可贷额度。
+  - 支持家庭契税按套数与 140㎡ 分档、二手房「满五唯一 / 满二不唯一 / 不满两年（2026 新规 3% 增值税）」及「净得价由买方承担卖方税费」开关，并汇总上车总现金。
+- **🎨 双皮肤一键切换**
+  - 默认 **☀️ 白天纸感居住风**（高德清新浅色 / 标准地图），右上角一键切换 **🌙 夜间科技风**（高德极夜蓝 / 幻影黑地图）。
+- **📅 时间线**
+  - 记录看房与谈价历程，支持 `标题：内容` 格式自动解析。
 
 ## 技术栈
 
 | 层级 | 技术 |
-|------|------|
-| 前端 | 原生HTML/CSS/JS，深色毛玻璃UI |
-| 后端 | Node.js + Express |
-| 数据库 | SQLite (better-sqlite3) |
-| 部署 | Docker + Nginx + Let's Encrypt HTTPS |
+| :--- | :--- |
+| 前端 | 原生 HTML / CSS / JS，无构建步骤；Leaflet 1.9.4 本地静态兜底；高德 JS API 2.0 |
+| 后端 | Node.js 24 + Express 4 |
+| 数据库 | SQLite (`better-sqlite3`，WAL 模式) |
+| 测试 | Node 内置测试框架 (`node --test`) |
+| 部署 | Docker Compose + Nginx / OpenResty HTTPS |
 
-## 本地开发
+## 项目结构
+
+```text
+├── server/
+│   ├── index.js              # Express 入口、无依赖 .env 加载器、静态服务与路由挂载
+│   ├── db.js                 # SQLite 建表、安全增量迁移、锚点预置与数据映射
+│   ├── nanjingPlates.js      # 南京 24 个核心买房板块匹配与离线地标兜底
+│   ├── amap.js               # 高德 POI 搜索(带缓存)、逆地理、路径规划与最近地铁步行测算
+│   └── routes/
+│       ├── properties.js     # 房源 CRUD + 自动片区/距离/地铁测算
+│       ├── map.js            # /api/map/* 地图代理与 /api/anchors 锚点 CRUD
+│       ├── timeline.js       # 时间线 CRUD
+│       └── checklist.js      # 历史保留清单接口
+├── public/
+│   ├── index.html            # 单页主看板界面
+│   ├── js/
+│   │   ├── nanjing-policy.js # 南京信贷与税费计算共享模块（前端与单测共用）
+│   │   └── map-engine.js     # 高德 JS 2.0 / Leaflet 双引擎地图封装
+│   └── vendor/leaflet/       # 本地化的 Leaflet 1.9.4 资源
+├── tests/
+│   ├── policy.test.js        # 南京政策与购买力测算单元测试
+│   ├── plates.test.js        # 南京片区判定与地铁解析单元测试
+│   └── api.test.js           # 数据库迁移、锚点、地图接口与兼容性集成测试
+├── docs/superpowers/         # 设计规范与实现计划
+├── data/                     # SQLite 数据库持久化目录（.gitignore 忽略）
+├── .env.example              # 环境变量模板
+├── Dockerfile
+├── docker-compose.yml
+├── deploy.ps1                # Windows 一键部署到云服务器脚本
+└── deploy.sh                 # Linux 服务器初始化脚本
+```
+
+## 环境变量配置 (`.env`)
+
+复制 `.env.example` 为 `.env`：
+
+```ini
+PORT=3000
+NODE_ENV=production
+ALLOWED_ORIGIN=
+ACCESS_PIN=
+
+# 高德开放平台个人开发者 Key（免费申请；留空会自动降级为免 Key 地图与直线距离）
+AMAP_WEB_KEY=你的Web服务Key
+AMAP_JS_KEY=你的Web端JS_API_Key
+AMAP_JS_SECURITY=你的Web端安全密钥
+```
+
+> 配额保护说明：为避免触发高德个人免费版「搜索服务 5,000 次/月」上限，搜索仅在点击搜索或回车时请求且后端缓存 10 分钟；锚点与路径规划结果缓存在 SQLite `distance_cache` 中，仅在位置变更或手动刷新时请求。
+
+## 本地开发与测试
 
 ```bash
 # 安装依赖
 npm install
 
-# 启动开发服务器（自动重启）
+# 运行自动化测试（17 项单测与集成测试）
+npm test
+
+# 启动开发/生产服务
 npm run dev
-
-# 访问
-open http://localhost:3000
+# 或
+npm start
 ```
 
-## 服务器部署
+访问 `http://localhost:3000`。
 
-### 一键部署（推荐）
-
-1. 将项目文件上传到服务器
-
-```bash
-scp -r . root@your-server:/opt/house-board
-```
-
-2. 修改 `deploy.sh` 中的域名
-
-```bash
-DOMAIN="your-domain.com"  # 改成你的域名
-```
-
-3. 执行部署脚本
-
-```bash
-bash deploy.sh
-```
-
-脚本自动完成：Docker安装 → 镜像构建 → 容器启动 → Nginx配置 → HTTPS证书申请 → 证书自动续期
-
-### 手动部署
-
-```bash
-# Docker构建并启动
-docker compose build
-docker compose up -d
-
-# 配置Nginx（将nginx.conf复制到/etc/nginx/sites-available/）
-sudo cp nginx.conf /etc/nginx/sites-available/house-board
-sudo ln -s /etc/nginx/sites-available/house-board /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
-
-# 申请HTTPS证书
-sudo certbot --nginx -d your-domain.com
-```
-
-## 运维命令
-
-```bash
-# 查看日志
-docker compose logs -f
-
-# 重启服务
-docker compose restart
-
-# 停止服务
-docker compose down
-
-# 更新部署
-git pull
-docker compose build
-docker compose up -d
-
-# 备份数据库
-cp data/house.db backup_$(date +%Y%m%d).db
-```
-
-## 项目结构
-
-```
-├── server/
-│   ├── index.js              # Express入口，挂载API和静态文件
-│   ├── db.js                 # SQLite初始化、建表、种子数据
-│   └── routes/
-│       ├── properties.js     # 房源 CRUD API
-│       ├── checklist.js      # 看房清单 API
-│       └── timeline.js       # 时间线 API
-├── public/
-│   └── index.html            # 前端页面
-├── data/                     # SQLite数据库（持久化卷）
-├── Dockerfile                # Docker镜像定义
-├── docker-compose.yml        # 容器编排
-├── nginx.conf                # Nginx反向代理配置
-├── deploy.sh                 # 一键部署脚本
-├── package.json
-└── .env                      # 环境变量配置
-```
-
-## API 文档
+## API 概览
 
 | 方法 | 路径 | 说明 |
-|------|------|------|
-| `GET` | `/api/properties` | 获取全部房源 |
-| `POST` | `/api/properties` | 新增房源 |
-| `PUT` | `/api/properties/:id` | 更新房源 |
-| `DELETE` | `/api/properties/:id` | 删除房源 |
-| `GET` | `/api/checklist` | 获取看房清单 |
-| `PUT` | `/api/checklist/items/:id` | 勾选/取消清单项 |
-| `GET` | `/api/timeline` | 获取时间线 |
-| `POST` | `/api/timeline` | 新增时间线记录 |
-| `DELETE` | `/api/timeline/:id` | 删除时间线记录 |
-| `GET` | `/api/export` | 导出全部数据 (JSON) |
-| `POST` | `/api/import` | 导入数据 |
+| :--- | :--- | :--- |
+| `GET/POST/PUT/DELETE` | `/api/properties(/:id)` | 房源增删改查（保存坐标时自动补片区、算距离与最近地铁） |
+| `GET/POST/PUT/DELETE` | `/api/anchors(/:id)` | 常用地点锚点管理（修改坐标后自动重算关联距离） |
+| `GET` | `/api/map/config` | 获取前端地图 JS Key（不暴露 `AMAP_WEB_KEY`）及南京板块列表 |
+| `GET` | `/api/map/search?q=` | 搜索南京小区/地标（带内存缓存与离线兜底） |
+| `GET` | `/api/map/regeo?lng=&lat=` | 经纬度逆地理与南京板块判定 |
+| `GET` | `/api/map/nearest-metro?lng=&lat=` | 自动搜索最近开通地铁站并规划真实步行距离 |
+| `POST` | `/api/map/refresh-distances` | 批量计算并缓存各房源到全部锚点的驾车/公共交通耗时 |
+| `GET/POST/PUT/DELETE` | `/api/timeline(/:id)` | 买房时间线记录 |
+| `GET/POST` | `/api/export`, `/api/import` | 后台 JSON 全量数据备份与恢复接口 |
 
-### 房源数据结构
+## 云端部署与数据同步说明
 
-```json
-{
-  "name": "万科翡翠公园 (91㎡)",
-  "layout": "3室2厅",
-  "area": 91.11,
-  "price": 220,
-  "orientation": "南",
-  "floor": "中层 15/33",
-  "metro": "3号线 九龙湖站 ~780m",
-  "yearBuilt": 2017,
-  "propertyYears": 70,
-  "decoration": "精装",
-  "buildingType": "板楼",
-  "tags": ["满两年", "近地铁", "精装"],
-  "notes": "采光好视野开阔",
-  "favorite": false,
-  "ratings": { "location": 4, "quality": 3, "value": 2 }
-}
-```
-
-## 数据备份
-
-数据存储在 `data/house.db`（SQLite文件），备份只需复制该文件。也可通过前端的「导出」按钮下载JSON备份。
-
-## 手机使用
-
-部署后在手机浏览器访问域名，Safari选择「添加到主屏幕」，Chrome选择「安装应用」，即可获得类App体验。
+1. **代码部署**：在 Windows 本地运行 `.\deploy.ps1`（如更新了 `package.json` 需加 `-Build`），脚本会自动提交推送到 GitHub 并触发服务器 `git pull` 与容器重启。
+2. **敏感配置与数据库**：由于 `.env` 与 `data/house.db` 均在 `.gitignore` 中，首次配置高德 Key 或迁移本地标记好的数据时，需通过 `scp` 单独上传 `.env` 与 `data/house.db`（上传 `house.db` 前建议先停容器并清理旧的 `house.db-wal`/`house.db-shm`）。
+3. **手机使用**：在 Safari 选择「添加到主屏幕」或在 Chrome 选择「安装应用」，即可像原生 App 一样使用。
