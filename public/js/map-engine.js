@@ -145,18 +145,32 @@
       }
     }
 
-    fitPoints(points) {
+    fitPoints(points, maxZoom = 14) {
       const valid = (points || []).filter((p) => Number.isFinite(p.lng) && Number.isFinite(p.lat));
       if (!this.map || valid.length === 0) return;
       if (valid.length === 1) {
-        this.setView(valid[0].lng, valid[0].lat, 13);
+        this.setView(valid[0].lng, valid[0].lat, Math.min(13, maxZoom));
         return;
       }
       if (this.sdkMode === 'amap') {
-        this.map.setFitView(this.markers, false, [60, 60, 60, 60], 14);
+        let minLng = Infinity;
+        let maxLng = -Infinity;
+        let minLat = Infinity;
+        let maxLat = -Infinity;
+        valid.forEach((p) => {
+          if (p.lng < minLng) minLng = p.lng;
+          if (p.lng > maxLng) maxLng = p.lng;
+          if (p.lat < minLat) minLat = p.lat;
+          if (p.lat > maxLat) maxLat = p.lat;
+        });
+        const bounds = new global.AMap.Bounds([minLng, minLat], [maxLng, maxLat]);
+        this.map.setBounds(bounds, true, [64, 64, 64, 64]);
+        if (typeof this.map.getZoom === 'function' && this.map.getZoom() > maxZoom) {
+          this.map.setZoom(maxZoom);
+        }
       } else {
         const bounds = global.L.latLngBounds(valid.map((p) => [p.lat, p.lng]));
-        this.map.fitBounds(bounds, { padding: [45, 45], maxZoom: 14 });
+        this.map.fitBounds(bounds, { padding: [50, 50], maxZoom });
       }
     }
 

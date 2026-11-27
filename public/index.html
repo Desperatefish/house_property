@@ -153,25 +153,25 @@
 
         /* ===== Header ===== */
         .header {
-            padding: 24px 0 18px;
+            padding: 16px 0 12px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 14px;
+            gap: 12px;
         }
-        .header-left { display: flex; align-items: center; gap: 14px; }
+        .header-left { display: flex; align-items: center; gap: 12px; }
         .logo {
-            width: 44px; height: 44px;
+            width: 40px; height: 40px;
             background: var(--logo-bg);
             color: #fff;
             border-radius: var(--radius-md);
             display: flex; align-items: center; justify-content: center;
-            font-size: 22px;
+            font-size: 20px;
             box-shadow: var(--shadow-sm);
         }
-        .header h1 { font-size: 22px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
-        .header-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .header h1 { font-size: 20px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
+        .header-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
         .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
         /* ===== Buttons ===== */
@@ -206,19 +206,19 @@
         .budget-bar {
             display: grid;
             grid-template-columns: repeat(4, minmax(180px, 1fr));
-            gap: 14px;
-            margin-bottom: 22px;
+            gap: 12px;
+            margin-bottom: 14px;
         }
         .budget-card {
             background: var(--bg-surface);
             border: 1px solid var(--border-hair);
             border-radius: var(--radius-md);
-            padding: 15px 18px;
+            padding: 11px 15px;
             box-shadow: var(--shadow-xs);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 4px;
+            gap: 3px;
         }
         .budget-card.highlight {
             background: var(--bg-highlight-card);
@@ -233,7 +233,7 @@
             justify-content: space-between;
         }
         .budget-value {
-            font-size: 24px;
+            font-size: 21px;
             font-weight: 700;
             color: var(--text-primary);
             letter-spacing: -0.5px;
@@ -245,7 +245,7 @@
         .budget-value.terracotta { color: var(--terracotta); }
         .budget-value.slate { color: var(--slate); }
         .budget-inline-input {
-            width: 82px;
+            width: 78px;
             background: transparent;
             border: none;
             border-bottom: 1.5px dashed var(--border-strong);
@@ -261,7 +261,7 @@
         .tabs {
             display: flex;
             gap: 6px;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
             background: var(--bg-muted);
             border: 1px solid var(--border-hair);
             border-radius: var(--radius-md);
@@ -554,68 +554,95 @@
         .pk-matrix .best { color: var(--sage); font-weight: 700; background: var(--bg-pk-best); }
 
         /* ===== Map Tab ===== */
-        .map-banner {
+        .map-toolbar {
             display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-            padding: 12px 16px;
+            padding: 9px 12px;
             border-radius: var(--radius-md);
             background: var(--bg-surface);
             border: 1px solid var(--border-hair);
-            margin-bottom: 14px;
-            font-size: 13px;
+            margin-bottom: 10px;
             box-shadow: var(--shadow-xs);
         }
-        .anchor-bar {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 12px;
-            margin-bottom: 14px;
+        .anchor-pills {
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 240px;
         }
-        .anchor-card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-hair);
-            border-radius: var(--radius-md);
-            padding: 12px 14px;
-            display: flex; flex-direction: column; gap: 6px;
-            box-shadow: var(--shadow-xs);
+        .anchor-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 8px 5px 10px;
+            border-radius: 100px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-strong);
+            font-size: 12px;
         }
-        .anchor-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-        .anchor-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-        .anchor-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-        .anchor-addr { font-size: 12px; color: var(--text-secondary); min-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .anchor-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .anchor-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+        .anchor-pill-name { font-weight: 600; cursor: pointer; color: var(--text-primary); }
+        .anchor-pill-name:hover { color: var(--sage); }
+        .anchor-pill-sub { font-size: 11px; color: var(--text-muted); }
+        .anchor-mini-btn {
+            width: 22px; height: 22px; border-radius: 50%;
+            border: 1px solid var(--border-hair); background: var(--bg-surface); color: var(--text-secondary);
+            font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            transition: var(--transition);
+        }
+        .anchor-mini-btn:hover { border-color: var(--sage); color: var(--sage); }
+        .map-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; position: relative; }
+        .map-unlocated-wrap { position: relative; }
+        .map-unlocated-popover {
+            display: none;
+            position: absolute; right: 0; top: calc(100% + 6px);
+            width: 270px; max-height: 280px; overflow-y: auto;
+            padding: 10px; border-radius: var(--radius-md);
+            background: var(--bg-modal); border: 1px solid var(--border-strong);
+            box-shadow: var(--shadow-md); z-index: 600;
+        }
+        .map-unlocated-popover.active { display: block; }
+        .unlocated-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+        .unlocated-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 6px 8px; background: var(--bg-subtle); border: 1px solid var(--border-hair);
+            border-radius: var(--radius-sm); font-size: 12px;
+        }
 
         .map-pick-banner {
             display: none; align-items: center; justify-content: space-between;
-            padding: 10px 14px; margin-bottom: 12px; border-radius: var(--radius-sm);
+            padding: 8px 14px; margin-bottom: 10px; border-radius: var(--radius-sm);
             background: var(--sage-soft); border: 1px solid var(--sage-border);
             color: var(--sage); font-size: 13px; font-weight: 500;
         }
         .map-pick-banner.active { display: flex; }
 
-        .map-layout { display: grid; grid-template-columns: 1fr 350px; gap: 16px; align-items: start; }
         .map-canvas-wrap {
+            position: relative;
+            width: 100%;
             background: var(--bg-map);
             border: 1px solid var(--border-strong);
             border-radius: var(--radius-lg);
             overflow: hidden;
             box-shadow: var(--shadow-sm);
         }
-        #mapCanvas { width: 100%; height: 560px; background: var(--bg-map); }
-        .map-sidebar { display: flex; flex-direction: column; gap: 14px; }
-        .map-panel {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-hair);
+        #mapCanvas { width: 100%; height: clamp(560px, calc(100vh - 225px), 840px); background: var(--bg-map); }
+        .map-floating-card {
+            display: none;
+            position: absolute; top: 14px; right: 14px;
+            width: 325px; max-width: calc(100% - 28px);
+            background: var(--bg-modal);
+            border: 1px solid var(--border-strong);
             border-radius: var(--radius-md);
-            padding: 16px;
-            box-shadow: var(--shadow-xs);
+            padding: 14px 15px;
+            box-shadow: var(--shadow-md);
+            z-index: 420;
+            animation: fadeIn 0.16s ease;
         }
-        .map-panel h3 { font-size: 14px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
-        .unlocated-list { display: flex; flex-direction: column; gap: 7px; max-height: 290px; overflow-y: auto; }
-        .unlocated-item {
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            padding: 7px 10px; background: var(--bg-subtle); border: 1px solid var(--border-hair);
-            border-radius: var(--radius-sm); font-size: 12px;
+        .map-floating-card.active { display: block; }
+        .map-floating-head {
+            display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 6px;
         }
+        .map-floating-close {
+            width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0;
+            border: 1px solid var(--border-hair); background: var(--bg-subtle); color: var(--text-muted);
+            font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+        }
+        .map-floating-close:hover { color: var(--text-primary); border-color: var(--border-strong); }
 
         /* Map markers */
         .custom-map-pin { background: transparent !important; border: none !important; }
@@ -734,34 +761,6 @@
         .picker-map-wrap.active { display: block; }
         #pickerMapCanvas { width: 100%; height: 220px; background: var(--bg-map); }
 
-        /* ===== Timeline ===== */
-        .timeline { max-width: 720px; position: relative; padding-left: 28px; }
-        .timeline::before { content: ''; position: absolute; left: 9px; top: 4px; bottom: 4px; width: 2px; background: var(--border-strong); }
-        .timeline-item {
-            position: relative; margin-bottom: 16px; padding: 16px 18px;
-            background: var(--bg-surface); border: 1px solid var(--border-hair); border-radius: var(--radius-md);
-            box-shadow: var(--shadow-xs);
-        }
-        .timeline-item::before {
-            content: ''; position: absolute; left: -24px; top: 20px; width: 10px; height: 10px;
-            border-radius: 50%; background: var(--sage); border: 2px solid var(--bg-page);
-        }
-        .timeline-date { font-size: 12px; color: var(--text-muted); margin-bottom: 3px; }
-        .timeline-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-        .timeline-content { font-size: 13px; color: var(--text-secondary); }
-        .timeline-delete {
-            position: absolute; top: 12px; right: 12px; width: 26px; height: 26px;
-            border: 1px solid var(--border-hair); border-radius: 6px; background: var(--bg-subtle);
-            color: var(--text-muted); cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center;
-        }
-        .timeline-delete:hover { color: var(--brick); background: var(--brick-soft); border-color: var(--brick-border); }
-        .timeline-input { display: flex; gap: 10px; margin-bottom: 18px; }
-        .timeline-input input {
-            flex: 1; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
-            background: var(--bg-input); color: var(--text-primary); font-family: inherit; font-size: 13px;
-        }
-        .timeline-input input:focus { outline: none; border-color: var(--sage); }
-
         .empty-state {
             text-align: center; padding: 48px 20px; color: var(--text-muted);
             background: var(--bg-surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-md);
@@ -769,19 +768,20 @@
 
         @media (max-width: 1024px) {
             .budget-bar { grid-template-columns: repeat(2, 1fr); }
-            .map-layout { grid-template-columns: 1fr; }
-            #mapCanvas { height: 420px; }
+            #mapCanvas { height: clamp(460px, calc(100vh - 250px), 620px); }
             .calc-container { grid-template-columns: 1fr; }
         }
         @media (max-width: 640px) {
             .app { padding: 0 12px 36px; }
-            .header { padding: 18px 0 12px; }
+            .header { padding: 14px 0 10px; }
             .budget-bar { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-            .budget-value { font-size: 20px; }
+            .budget-value { font-size: 19px; }
             .property-grid { grid-template-columns: 1fr; }
             .metrics-strip { grid-template-columns: repeat(2, 1fr); gap: 10px; }
             .form-grid-2 { grid-template-columns: 1fr; }
             .modal { width: 96%; padding: 18px 14px; }
+            #mapCanvas { height: 480px; }
+            .map-floating-card { top: auto; bottom: 10px; right: 10px; left: 10px; width: auto; max-width: none; }
         }
     </style>
 </head>
@@ -810,7 +810,6 @@
             <button class="tab" data-tab="map" onclick="switchTab('map')">🗺️ 地图</button>
             <button class="tab" data-tab="compare" onclick="switchTab('compare')">⚖️ 横排 PK</button>
             <button class="tab" data-tab="calculator" onclick="switchTab('calculator')">🧮 月供与政策</button>
-            <button class="tab" data-tab="timeline" onclick="switchTab('timeline')">📅 时间线</button>
         </div>
 
         <!-- Tab: Properties -->
@@ -833,20 +832,17 @@
 
         <!-- Tab: Map -->
         <div class="tab-content" id="tab-map">
-            <div class="map-banner" id="mapStatusBanner"></div>
-            <div class="anchor-bar" id="anchorBar"></div>
+            <div class="map-toolbar">
+                <div class="anchor-pills" id="anchorBar"></div>
+                <div class="map-actions" id="mapActionsBar"></div>
+            </div>
             <div class="map-pick-banner" id="mapPickBanner">
                 <span id="mapPickText">🎯 请在下方地图点击选择位置</span>
                 <button class="btn btn-xs" onclick="cancelMapPick()">取消</button>
             </div>
-            <div class="map-layout">
-                <div class="map-canvas-wrap">
-                    <div id="mapCanvas"></div>
-                </div>
-                <div class="map-sidebar">
-                    <div class="map-panel" id="mapSelectedPanel"></div>
-                    <div class="map-panel" id="mapUnlocatedPanel"></div>
-                </div>
+            <div class="map-canvas-wrap">
+                <div id="mapCanvas"></div>
+                <div class="map-floating-card" id="mapFloatingCard"></div>
             </div>
         </div>
 
@@ -1000,16 +996,6 @@
             </div>
         </div>
 
-        <!-- Tab: Timeline -->
-        <div class="tab-content" id="tab-timeline">
-            <div style="max-width:720px;">
-                <div class="timeline-input">
-                    <input type="text" id="timelineInput" placeholder="记录一条买房动态…（支持 标题：内容）" onkeypress="if(event.key==='Enter')addTimeline()">
-                    <button class="btn btn-primary" id="timelineSubmitBtn" onclick="addTimeline()">记录</button>
-                </div>
-                <div class="timeline" id="timelineContainer"></div>
-            </div>
-        </div>
     </div>
 
     <!-- Add / Edit Property Modal -->
@@ -1076,21 +1062,8 @@
                     <input type="text" id="inputLayout" placeholder="如：3室2厅">
                 </div>
                 <div class="form-group">
-                    <label>朝向</label>
-                    <input type="text" id="inputOrientation" placeholder="如：南 / 南北">
-                </div>
-            </div>
-            <div class="form-grid-2">
-                <div class="form-group">
                     <label>楼层</label>
                     <input type="text" id="inputFloor" placeholder="如：中层 15/33">
-                </div>
-                <div class="form-group">
-                    <label>最近地铁站</label>
-                    <div class="search-row">
-                        <input type="text" id="inputMetro" placeholder="定位后自动测算，也可手填">
-                        <button type="button" class="btn btn-xs" onclick="autoFillNearestMetro(true)">🚇 自动算</button>
-                    </div>
                 </div>
             </div>
             <div class="form-grid-2">
@@ -1099,40 +1072,19 @@
                     <input type="number" id="inputYearBuilt" placeholder="如：2017">
                 </div>
                 <div class="form-group">
-                    <label>产权年限</label>
-                    <select id="inputPropertyYears">
-                        <option value="70">70年（住宅）</option>
-                        <option value="40">40年（商业）</option>
-                        <option value="50">50年（综合）</option>
-                    </select>
-                </div>
-            </div>
-            <div class="form-grid-2">
-                <div class="form-group">
                     <label>房源类型</label>
                     <select id="inputPropertyType">
                         <option value="二手房" selected>二手房</option>
                         <option value="新房">新房</option>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>装修状态</label>
-                    <select id="inputDecoration">
-                        <option value="">请选择</option>
-                        <option value="毛坯">毛坯</option>
-                        <option value="简装">简装</option>
-                        <option value="精装">精装</option>
-                    </select>
-                </div>
             </div>
             <div class="form-group">
-                <label>建筑类型</label>
-                <select id="inputBuildingType">
-                    <option value="">请选择</option>
-                    <option value="板楼">板楼</option>
-                    <option value="塔楼">塔楼</option>
-                    <option value="板塔结合">板塔结合</option>
-                </select>
+                <label>最近地铁站</label>
+                <div class="search-row">
+                    <input type="text" id="inputMetro" placeholder="定位后自动测算，也可手填">
+                    <button type="button" class="btn btn-xs" onclick="autoFillNearestMetro(true)">🚇 自动算</button>
+                </div>
             </div>
             <div class="form-group">
                 <label>标签（逗号分隔）</label>
@@ -1213,7 +1165,6 @@
 
         // ===== State =====
         let properties = [];
-        let timeline = [];
         let anchors = [];
         let mapConfig = { amapJsKey: '', amapJsSecurity: '', hasWebKey: false, plates: [] };
         let sdkMode = 'leaflet';
@@ -1224,6 +1175,8 @@
         let pickerMap = null;
         let selectedMapPropertyId = null;
         let activePickAnchorId = null;
+        let hasInitialMapFit = false;
+        let unlocatedPopoverOpen = false;
 
         let propertyViewMode = localStorage.getItem('propertyViewMode') || 'cards';
         let filterFavOnly = false;
@@ -1247,14 +1200,12 @@
 
         async function loadData() {
             try {
-                const [props, tl, anc, cfg] = await Promise.all([
+                const [props, anc, cfg] = await Promise.all([
                     api('/properties'),
-                    api('/timeline'),
                     api('/anchors'),
                     api('/map/config')
                 ]);
                 properties = props;
-                timeline = tl;
                 anchors = anc;
                 mapConfig = cfg;
                 populatePlateDatalist();
@@ -1632,7 +1583,7 @@
                                     <th>小区 / 地铁</th>
                                     <th>片区</th>
                                     <th>总价 / 单价</th>
-                                    <th>面积 / 户型 / 年份</th>
+                                    <th>面积 / 户型 / 楼层</th>
                                     <th>${cfg.method === '2' ? '首月月供' : '预估月供'}</th>
                                     <th>上车总现金</th>
                                     <th>预算</th>
@@ -1667,7 +1618,7 @@
                                         </td>
                                         <td>
                                             <div>${p.area}㎡ · ${escapeHtml(p.layout || '—')}</div>
-                                            <div style="font-size:11px;color:var(--text-muted);">${p.yearBuilt ? `${p.yearBuilt}年(${age}年)` : '年份未填'} · ${escapeHtml(p.decoration || '')}</div>
+                                            <div style="font-size:11px;color:var(--text-muted);">${[p.yearBuilt ? `${p.yearBuilt}年(房龄${age}年)` : '年份未填', p.floor].filter(Boolean).map(escapeHtml).join(' · ')}</div>
                                         </td>
                                         <td>
                                             <strong>${formatMoney(fin.monthly)}</strong>元
@@ -1726,8 +1677,8 @@
                                 ${plateLabel
                                     ? `<span class="pill sage">📍 ${escapeHtml(plateLabel)}</span>`
                                     : `<span class="pill amber" onclick="editProperty(${i}, true)">📍 待定位</span>`}
-                                ${age !== null ? `<span class="pill">${p.yearBuilt}年 · ${age}年</span>` : ''}
-                                ${p.propertyType ? `<span class="pill slate">${escapeHtml(p.propertyType)}</span>` : ''}
+                                ${age !== null ? `<span class="pill">${p.yearBuilt}年 · 房龄${age}年</span>` : ''}
+                                ${p.propertyType === '新房' ? '<span class="pill slate">新房</span>' : ''}
                                 ${(p.tags || []).slice(0, 4).map((t) => `<span class="pill">${escapeHtml(t)}</span>`).join('')}
                             </div>
                         </div>
@@ -1757,9 +1708,9 @@
                             <div class="metric-sub">含税佣 ${fin.tax.totalBuyerExtra.toFixed(1)}万</div>
                         </div>
                         <div class="metric-cell">
-                            <div class="metric-label">户型 / 面积</div>
+                            <div class="metric-label">面积 / 户型 / 楼层</div>
                             <div class="metric-val">${p.area}<span style="font-size:11px;font-weight:500;">㎡</span></div>
-                            <div class="metric-sub">${escapeHtml([p.layout, p.orientation].filter(Boolean).join(' · ') || '—')}</div>
+                            <div class="metric-sub">${escapeHtml([p.layout, p.floor].filter(Boolean).join(' · ') || '—')}</div>
                         </div>
                     </div>
 
@@ -1898,7 +1849,7 @@
                 { label: '面积 / 户型', render: (e) => `${e.p.area} ㎡ · ${escapeHtml(e.p.layout || '—')}`, isBest: (e) => e.p.area === maxArea },
                 { label: '所属片区', render: (e) => escapeHtml([e.p.district, e.p.plate].filter(Boolean).join(' · ') || '待定位') },
                 { label: '年份 / 房龄', render: (e) => e.p.yearBuilt ? `${e.p.yearBuilt}年（${e.age}年）` : '—' },
-                { label: '朝向 / 楼层 / 装修', render: (e) => escapeHtml([e.p.orientation, e.p.floor, e.p.buildingType, e.p.decoration].filter(Boolean).join(' · ') || '—') },
+                { label: '楼层', render: (e) => escapeHtml(e.p.floor || '—') },
                 { label: '最近地铁', render: (e) => escapeHtml(e.p.metro || '—') }
             ];
 
@@ -2176,82 +2127,100 @@
         }
 
         function renderMapStatusAndAnchors() {
-            const banner = document.getElementById('mapStatusBanner');
-            if (banner) {
-                const statusText = mapConfig.hasWebKey && mapConfig.amapJsKey
-                    ? '✅ 已接入高德地图：支持南京小区实时搜索、自动识别片区与驾车/公共交通通勤计算'
-                    : mapConfig.hasWebKey
-                        ? '🟡 已配高德 Web Key（搜索与驾车/公共交通通勤已开启），当前使用降级矢量底图'
-                        : '💡 当前为免 Key 地图模式（支持地图选点、自动片区识别、直线距离）';
-                const paletteLabel = uiTheme === 'dark'
-                    ? (darkMapStyle === 'darkblue' ? '切幻影黑' : '切极夜蓝')
-                    : (lightMapStyle === 'fresh' ? '切标准地图' : '切清新浅色');
-
-                banner.innerHTML = `
-                    <div style="flex:1;min-width:220px;">${statusText}</div>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        ${sdkMode === 'amap' ? `<button class="btn btn-sm" onclick="toggleMapPalette()">🎨 ${paletteLabel}</button>` : ''}
-                        <button class="btn btn-sm" onclick="refreshAllDistances()">🔄 刷新全部通勤</button>
-                        <button class="btn btn-sm btn-primary" onclick="openAnchorModal()">＋ 添加常用地点</button>
-                    </div>
-                `;
-            }
-
             const bar = document.getElementById('anchorBar');
             if (bar) {
                 bar.innerHTML = anchors.map((a) => {
                     const positioned = Number.isFinite(a.lng) && Number.isFinite(a.lat);
+                    const sub = a.district ? a.district.replace(/区$/, '') : (positioned ? '' : '待设置');
                     return `
-                    <div class="anchor-card">
-                        <div class="anchor-card-head">
-                            <div class="anchor-title">
-                                <span class="anchor-dot" style="background:${escapeHtml(a.color || '#2f6f5e')}"></span>
-                                <span>${escapeHtml(a.icon || '📍')} ${escapeHtml(a.name)}</span>
-                            </div>
-                            <span style="font-size:11px;color:${positioned ? 'var(--sage)' : 'var(--amber)'}">${positioned ? '已定位' : '待设置'}</span>
-                        </div>
-                        <div class="anchor-addr" title="${escapeHtml(a.address || '')}">${escapeHtml(a.address || (positioned ? `${a.lng.toFixed(4)}, ${a.lat.toFixed(4)}` : '点击下方设置位置'))}</div>
-                        <div class="anchor-actions">
-                            <button class="btn btn-xs" onclick="openAnchorModal(${a.id})">🔍 搜索/编辑</button>
-                            <button class="btn btn-xs" onclick="startMapPickAnchor(${a.id})">🎯 地图选点</button>
-                        </div>
+                    <div class="anchor-pill" title="${escapeHtml(a.address || '点击编辑或地图选点')}">
+                        <span class="anchor-dot" style="background:${escapeHtml(a.color || '#2f6f5e')}"></span>
+                        <span class="anchor-pill-name" onclick="openAnchorModal(${a.id})">${escapeHtml(a.icon || '📍')} ${escapeHtml(a.name)}</span>
+                        ${sub ? `<span class="anchor-pill-sub" style="${positioned ? '' : 'color:var(--amber)'}">${escapeHtml(sub)}</span>` : ''}
+                        <button type="button" class="anchor-mini-btn" onclick="openAnchorModal(${a.id})" title="搜索或修改地址">✏️</button>
+                        <button type="button" class="anchor-mini-btn" onclick="startMapPickAnchor(${a.id})" title="直接在地图上点击定位">🎯</button>
                     </div>`;
                 }).join('');
             }
+
+            const actionsBar = document.getElementById('mapActionsBar');
+            if (!actionsBar) return;
+            const unlocated = properties.filter((p) => !Number.isFinite(p.lng) || !Number.isFinite(p.lat));
+            if (unlocated.length === 0) unlocatedPopoverOpen = false;
+            const paletteLabel = uiTheme === 'dark'
+                ? (darkMapStyle === 'darkblue' ? '切幻影黑' : '切极夜蓝')
+                : (lightMapStyle === 'fresh' ? '切标准地图' : '切清新浅色');
+
+            actionsBar.innerHTML = `
+                ${unlocated.length > 0 ? `
+                    <div class="map-unlocated-wrap">
+                        <button class="btn btn-sm" style="border-color:var(--amber-border);color:var(--amber);background:var(--amber-soft);" onclick="toggleUnlocatedPopover(event)">📌 待定位 ${unlocated.length}</button>
+                        <div class="map-unlocated-popover ${unlocatedPopoverOpen ? 'active' : ''}" id="mapUnlocatedPopover">
+                            <div style="font-size:12px;font-weight:600;color:var(--text-primary);">以下 ${unlocated.length} 套尚未标上地图</div>
+                            <div class="unlocated-list">
+                                ${unlocated.map((p) => {
+                                    const idx = properties.findIndex((x) => x.id === p.id);
+                                    return `<div class="unlocated-item">
+                                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
+                                        <button class="btn btn-xs" onclick="openUnlocatedProperty(${idx})">📍 定位</button>
+                                    </div>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                ` : ''}
+                <button class="btn btn-sm" onclick="focusMapProperties()" title="聚焦候选房源所在片区">🎯 聚焦房源</button>
+                <button class="btn btn-sm" onclick="focusMapAll()" title="缩放到包含全部常用地点的全城视角">🗺️ 看全城</button>
+                ${sdkMode === 'amap' ? `<button class="btn btn-sm" onclick="toggleMapPalette()">🎨 ${paletteLabel}</button>` : ''}
+                <button class="btn btn-sm" onclick="refreshAllDistances()" title="刷新所有房源的驾车与公共交通耗时">🔄 刷新通勤</button>
+                <button class="btn btn-sm btn-primary" onclick="openAnchorModal()">＋ 锚点</button>
+            `;
         }
 
-        function renderMapSidebars() {
-            const unlocated = properties.filter((p) => !Number.isFinite(p.lng) || !Number.isFinite(p.lat));
-            const unlocPanel = document.getElementById('mapUnlocatedPanel');
-            if (unlocPanel) {
-                if (unlocated.length === 0) {
-                    unlocPanel.innerHTML = `<h3><span>✅ 全部房源已定位</span></h3><p style="font-size:12px;color:var(--text-muted);">所有房源都已标在地图上。</p>`;
-                } else {
-                    unlocPanel.innerHTML = `
-                        <h3><span>📌 待定位房源</span><span style="font-size:12px;color:var(--amber)">${unlocated.length} 套</span></h3>
-                        <div class="unlocated-list">
-                            ${unlocated.map((p) => {
-                                const idx = properties.findIndex((x) => x.id === p.id);
-                                return `<div class="unlocated-item">
-                                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
-                                    <button class="btn btn-xs" onclick="editProperty(${idx}, true)">📍 定位</button>
-                                </div>`;
-                            }).join('')}
-                        </div>
-                    `;
-                }
-            }
+        function toggleUnlocatedPopover(e) {
+            if (e) e.stopPropagation();
+            unlocatedPopoverOpen = !unlocatedPopoverOpen;
+            const pop = document.getElementById('mapUnlocatedPopover');
+            if (pop) pop.classList.toggle('active', unlocatedPopoverOpen);
+        }
 
-            const selPanel = document.getElementById('mapSelectedPanel');
-            if (!selPanel) return;
+        function openUnlocatedProperty(idx) {
+            unlocatedPopoverOpen = false;
+            editProperty(idx, true);
+        }
+
+        function clearSelectedMapProperty() {
+            selectedMapPropertyId = null;
+            renderMapFloatingCard();
+            renderMainMapOverlays();
+        }
+
+        function focusMapProperties() {
+            if (!mainMap) return;
+            const locatedProps = properties.filter((p) => Number.isFinite(p.lng) && Number.isFinite(p.lat));
+            if (locatedProps.length > 0) {
+                mainMap.fitPoints(locatedProps, 13);
+            } else {
+                focusMapAll();
+            }
+        }
+
+        function focusMapAll() {
+            if (!mainMap) return;
+            const pts = [
+                ...anchors.filter((a) => Number.isFinite(a.lng) && Number.isFinite(a.lat)).map((a) => ({ lng: a.lng, lat: a.lat })),
+                ...properties.filter((p) => Number.isFinite(p.lng) && Number.isFinite(p.lat)).map((p) => ({ lng: p.lng, lat: p.lat }))
+            ];
+            if (pts.length > 0) mainMap.fitPoints(pts, 13);
+        }
+
+        function renderMapFloatingCard() {
+            const card = document.getElementById('mapFloatingCard');
+            if (!card) return;
             const prop = properties.find((p) => p.id === selectedMapPropertyId);
             if (!prop) {
-                selPanel.innerHTML = `
-                    <h3><span>📍 房源位置与通勤</span></h3>
-                    <div style="font-size:12px;color:var(--text-muted);line-height:1.6;">
-                        点击地图上的房源气泡，可在这里查看所属片区、与「我家」「女朋友家」「我的公司」的直线/驾车/公共交通耗时，并在地图上画出连线。
-                    </div>
-                `;
+                card.classList.remove('active');
+                card.innerHTML = '';
                 return;
             }
 
@@ -2259,30 +2228,37 @@
             const locatedAnchors = anchors.filter((a) => Number.isFinite(a.lng) && Number.isFinite(a.lat));
             const plateText = [prop.district, prop.plate].filter(Boolean).join(' · ') || '未识别片区';
             const fin = evalPropertyFinance(prop);
-            selPanel.innerHTML = `
-                <h3>
-                    <span>${escapeHtml(prop.name)}</span>
-                    <span style="color:var(--terracotta);font-size:14px;">${prop.price}万</span>
-                </h3>
-                <div style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;line-height:1.6;">
-                    <div>📌 <strong>${escapeHtml(plateText)}</strong> · ${prop.area}㎡ · 月供 ${formatMoney(fin.monthly)}元</div>
-                    ${prop.address ? `<div>🗺️ ${escapeHtml(prop.address)}</div>` : ''}
+            const metaParts = [plateText, `${prop.area}㎡`, prop.floor || null, `月供 ${formatMoney(fin.monthly)}元`].filter(Boolean);
+
+            card.innerHTML = `
+                <div class="map-floating-head">
+                    <div>
+                        <div style="font-size:15px;font-weight:700;color:var(--text-primary);line-height:1.3;">${escapeHtml(prop.name)}</div>
+                        <div style="font-size:14px;font-weight:700;color:var(--terracotta);margin-top:2px;">${prop.price} 万 <span style="font-size:11px;font-weight:500;color:var(--text-muted);">(${formatMoney(unitPrice(prop))}/㎡)</span></div>
+                    </div>
+                    <button class="map-floating-close" onclick="clearSelectedMapProperty()" title="关闭并隐藏连线">✕</button>
                 </div>
-                <div class="distance-strip" style="margin-bottom:12px;">
+                <div style="font-size:12px;color:var(--text-secondary);margin-bottom:9px;line-height:1.55;">
+                    <div>📌 ${escapeHtml(metaParts.join(' · '))}</div>
+                    ${prop.metro ? `<div>🚇 ${escapeHtml(prop.metro)}</div>` : ''}
+                    ${prop.address ? `<div style="color:var(--text-muted);">🗺️ ${escapeHtml(prop.address)}</div>` : ''}
+                </div>
+                <div class="distance-strip" style="margin-bottom:10px;">
                     ${locatedAnchors.length ? locatedAnchors.map((a) => {
                         const m = getDistanceToAnchor(prop, a);
                         return `<div class="distance-row">
                             <span>${escapeHtml(a.icon)} ${escapeHtml(a.name)}</span>
                             <strong>${escapeHtml(formatDistanceBrief(m))}</strong>
                         </div>`;
-                    }).join('') : '<div style="color:var(--text-muted)">请先给上方「我家 / 女朋友家 / 我的公司」设置位置</div>'}
+                    }).join('') : '<div style="color:var(--text-muted)">请先给上方常用地点设置位置</div>'}
                 </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
                     <button class="btn btn-xs btn-primary" onclick="calcProperty(${idx})">🧮 带入算月供</button>
-                    <button class="btn btn-xs" onclick="editProperty(${idx}, true)">✏️ 调整定位</button>
+                    <button class="btn btn-xs" onclick="editProperty(${idx}, true)">✏️ 调定位</button>
                     <button class="btn btn-xs" onclick="refreshSingleDistance(${prop.id})">🔄 刷新通勤</button>
                 </div>
             `;
+            card.classList.add('active');
         }
 
         async function initMainMapIfNeeded() {
@@ -2290,10 +2266,13 @@
                 sdkMode = await ensureMapSdk(mapConfig);
                 mainMap = new DualMapInstance('mapCanvas', sdkMode, { zoom: 12, mapStyle: activeAmapStyle() });
                 mainMap.onClick(async (lng, lat) => {
-                    if (!activePickAnchorId) return;
-                    const aid = activePickAnchorId;
-                    cancelMapPick();
-                    await applyPickedAnchorCoords(aid, lng, lat);
+                    if (activePickAnchorId) {
+                        const aid = activePickAnchorId;
+                        cancelMapPick();
+                        await applyPickedAnchorCoords(aid, lng, lat);
+                    } else if (selectedMapPropertyId) {
+                        clearSelectedMapProperty();
+                    }
                 });
                 renderMapStatusAndAnchors();
             }
@@ -2305,10 +2284,8 @@
             if (!mainMap) return;
             mainMap.clearOverlays();
 
-            const allPoints = [];
             anchors.forEach((a) => {
                 if (!Number.isFinite(a.lng) || !Number.isFinite(a.lat)) return;
-                allPoints.push({ lng: a.lng, lat: a.lat });
                 mainMap.addHtmlMarker({
                     lng: a.lng, lat: a.lat, zIndex: 40,
                     html: `<div class="map-anchor-pin" style="background:${escapeHtml(a.color || '#2f6f5e')}">${escapeHtml(a.icon || '📍')} ${escapeHtml(a.name)}</div>`,
@@ -2318,7 +2295,6 @@
 
             const locatedProps = properties.filter((p) => Number.isFinite(p.lng) && Number.isFinite(p.lat));
             locatedProps.forEach((p) => {
-                allPoints.push({ lng: p.lng, lat: p.lat });
                 const isSelected = p.id === selectedMapPropertyId;
                 const cls = `map-prop-pin ${p.favorite ? 'fav' : ''} ${isSelected ? 'selected' : ''}`;
                 mainMap.addHtmlMarker({
@@ -2327,7 +2303,7 @@
                     onClick: () => {
                         selectedMapPropertyId = p.id;
                         renderMainMapOverlays();
-                        renderMapSidebars();
+                        renderMapFloatingCard();
                     }
                 });
             });
@@ -2349,8 +2325,13 @@
                 });
             }
 
-            if (allPoints.length > 0 && !selectedProp) {
-                mainMap.fitPoints(allPoints);
+            if (!hasInitialMapFit) {
+                hasInitialMapFit = true;
+                if (locatedProps.length > 0) {
+                    focusMapProperties();
+                } else {
+                    focusMapAll();
+                }
             }
         }
 
@@ -2535,74 +2516,6 @@
             renderAll();
         }
 
-        // ===== Timeline =====
-        function renderTimeline() {
-            const container = document.getElementById('timelineContainer');
-            if (timeline.length === 0) {
-                container.innerHTML = '<div class="empty-state">记录你的买房历程吧</div>';
-                return;
-            }
-            container.innerHTML = timeline.slice().reverse().map((t) => `
-                <div class="timeline-item">
-                    <button class="timeline-delete" style="right: 44px;" onclick="editTimeline(${t.id})" title="编辑">✏️</button>
-                    <button class="timeline-delete" onclick="deleteTimeline(${t.id})" title="删除">🗑</button>
-                    <div class="timeline-date">${escapeHtml(t.date)}</div>
-                    <div class="timeline-title">${escapeHtml(t.title)}</div>
-                    <div class="timeline-content">${escapeHtml(t.content)}</div>
-                </div>
-            `).join('');
-        }
-
-        let currentEditTimelineId = null;
-        async function addTimeline() {
-            const input = document.getElementById('timelineInput');
-            const text = input.value.trim();
-            if (!text) return;
-
-            const sepIdx = text.indexOf('：') > -1 ? text.indexOf('：') : text.indexOf(':');
-            let title, content;
-            if (sepIdx > 0) {
-                title = text.substring(0, sepIdx).trim();
-                content = text.substring(sepIdx + 1).trim();
-            } else {
-                title = '记录';
-                content = text;
-            }
-
-            if (currentEditTimelineId) {
-                const t = timeline.find((x) => x.id === currentEditTimelineId);
-                const item = await api(`/timeline/${currentEditTimelineId}`, { method: 'PUT', body: { date: t.date, title, content } });
-                const idx = timeline.findIndex((x) => x.id === currentEditTimelineId);
-                if (idx > -1) timeline[idx] = item;
-                currentEditTimelineId = null;
-                document.getElementById('timelineSubmitBtn').innerText = '记录';
-            } else {
-                const now = new Date();
-                const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-                const item = await api('/timeline', { method: 'POST', body: { date, title, content } });
-                timeline.unshift(item);
-            }
-
-            renderTimeline();
-            input.value = '';
-        }
-
-        function editTimeline(id) {
-            const t = timeline.find((x) => x.id === id);
-            if (!t) return;
-            currentEditTimelineId = id;
-            document.getElementById('timelineInput').value = `${t.title}：${t.content}`;
-            document.getElementById('timelineInput').focus();
-            document.getElementById('timelineSubmitBtn').innerText = '保存修改';
-        }
-
-        async function deleteTimeline(id) {
-            if (!confirm('确认删除这条记录？')) return;
-            await api(`/timeline/${id}`, { method: 'DELETE' });
-            timeline = timeline.filter((t) => t.id !== id);
-            renderTimeline();
-        }
-
         // ===== Property Add/Edit Modal & Picker =====
         function syncPoiQueryFromName() {
             if (!poiSearchManuallyEdited) {
@@ -2736,13 +2649,9 @@
             document.getElementById('inputLayout').value = '';
             document.getElementById('inputArea').value = '';
             document.getElementById('inputPrice').value = '';
-            document.getElementById('inputOrientation').value = '';
             document.getElementById('inputFloor').value = '';
             document.getElementById('inputYearBuilt').value = '';
-            document.getElementById('inputPropertyYears').value = '70';
             document.getElementById('inputPropertyType').value = '二手房';
-            document.getElementById('inputDecoration').value = '';
-            document.getElementById('inputBuildingType').value = '';
             document.getElementById('inputMetro').value = '';
             document.getElementById('inputTags').value = '';
             document.getElementById('inputNotes').value = '';
@@ -2766,13 +2675,9 @@
             document.getElementById('inputLayout').value = p.layout || '';
             document.getElementById('inputArea').value = p.area || '';
             document.getElementById('inputPrice').value = p.price || '';
-            document.getElementById('inputOrientation').value = p.orientation || '';
             document.getElementById('inputFloor').value = p.floor || '';
             document.getElementById('inputYearBuilt').value = p.yearBuilt || '';
-            document.getElementById('inputPropertyYears').value = p.propertyYears || 70;
             document.getElementById('inputPropertyType').value = p.propertyType || '二手房';
-            document.getElementById('inputDecoration').value = p.decoration || '';
-            document.getElementById('inputBuildingType').value = p.buildingType || '';
             document.getElementById('inputMetro').value = p.metro || '';
             document.getElementById('inputTags').value = (p.tags || []).join(', ');
             document.getElementById('inputNotes').value = p.notes || '';
@@ -2810,14 +2715,10 @@
                 layout: document.getElementById('inputLayout').value.trim(),
                 area: parseFloat(document.getElementById('inputArea').value) || 0,
                 price,
-                orientation: document.getElementById('inputOrientation').value.trim(),
                 floor: document.getElementById('inputFloor').value.trim(),
                 metro: document.getElementById('inputMetro').value.trim(),
                 yearBuilt: parseInt(document.getElementById('inputYearBuilt').value, 10) || null,
-                propertyYears: parseInt(document.getElementById('inputPropertyYears').value, 10) || 70,
                 propertyType: document.getElementById('inputPropertyType').value || '二手房',
-                decoration: document.getElementById('inputDecoration').value || '',
-                buildingType: document.getElementById('inputBuildingType').value || '',
                 tags,
                 notes: document.getElementById('inputNotes').value.trim()
             };
@@ -2845,7 +2746,7 @@
             if (tabId === 'calculator') calculate();
             if (tabId === 'map') {
                 renderMapStatusAndAnchors();
-                renderMapSidebars();
+                renderMapFloatingCard();
                 initMainMapIfNeeded();
             }
         }
@@ -2863,11 +2764,10 @@
         function renderAll() {
             renderBudgetBar();
             renderProperties();
-            renderTimeline();
             renderCompare();
             if (document.getElementById('tab-map')?.classList.contains('active')) {
                 renderMapStatusAndAnchors();
-                renderMapSidebars();
+                renderMapFloatingCard();
                 if (mainMap) renderMainMapOverlays();
             }
         }
@@ -2925,11 +2825,22 @@
         document.getElementById('anchorModal').addEventListener('click', function (e) {
             if (e.target === this) closeAnchorModal();
         });
+        document.addEventListener('click', function (e) {
+            if (unlocatedPopoverOpen && !e.target.closest('.map-unlocated-wrap')) {
+                unlocatedPopoverOpen = false;
+                const pop = document.getElementById('mapUnlocatedPopover');
+                if (pop) pop.classList.remove('active');
+            }
+        });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
                 closeAddModal();
                 closeAnchorModal();
                 cancelMapPick();
+                clearSelectedMapProperty();
+                unlocatedPopoverOpen = false;
+                const pop = document.getElementById('mapUnlocatedPopover');
+                if (pop) pop.classList.remove('active');
             }
         });
     </script>
