@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { db, rowToProperty, rowToAnchor, safeJsonParse } = require('../db');
+const { db, rowToProperty, rowToAnchor, getPhotosMap, safeJsonParse } = require('../db');
 const { NANJING_PLATES, haversineKm } = require('../nanjingPlates');
 const amap = require('../amap');
 
@@ -83,7 +83,11 @@ router.post('/refresh-distances', async (req, res) => {
     updatedCount++;
   }
 
-  const allProps = db.prepare('SELECT * FROM properties ORDER BY id').all().map(rowToProperty);
+  const photosMap = getPhotosMap();
+  const allProps = db
+    .prepare('SELECT * FROM properties ORDER BY id')
+    .all()
+    .map((r) => ({ ...rowToProperty(r), photos: photosMap.get(r.id) || [] }));
   res.json({
     updatedCount,
     mode: includeRoutes && amap.hasWebKey() ? 'amap' : 'straight',

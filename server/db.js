@@ -106,6 +106,20 @@ function initSchema() {
       sort_order INTEGER DEFAULT 0,
       created_at TEXT DEFAULT (datetime('now','localtime'))
     );
+
+    CREATE TABLE IF NOT EXISTS property_photos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      property_id INTEGER NOT NULL REFERENCES properties(id) ON DELETE CASCADE,
+      lsky_key TEXT NOT NULL,
+      url TEXT NOT NULL,
+      thumbnail_url TEXT NOT NULL,
+      origin_name TEXT DEFAULT '',
+      caption TEXT DEFAULT '',
+      size_kb REAL DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now','localtime'))
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_property_photos_prop ON property_photos(property_id);
   `);
 
   const anchorCount = db.prepare('SELECT COUNT(*) AS cnt FROM anchors').get().cnt;
@@ -195,7 +209,49 @@ function rowToAnchor(row) {
   };
 }
 
+function rowToPhoto(row) {
+  return {
+    id: row.id,
+    propertyId: row.property_id,
+    lskyKey: row.lsky_key,
+    url: row.url,
+    thumbnailUrl: row.thumbnail_url || row.url,
+    originName: row.origin_name || '',
+    caption: row.caption || '',
+    sizeKb: Number(row.size_kb) || 0,
+    createdAt: row.created_at || ''
+  };
+}
+
+function getPhotosForProperty(propertyId) {
+  return db
+    .prepare('SELECT * FROM property_photos WHERE property_id = ? ORDER BY id ASC')
+    .all(propertyId)
+    .map(rowToPhoto);
+}
+
+function getPhotosMap() {
+  const map = new Map();
+  const rows = db.prepare('SELECT * FROM property_photos ORDER BY id ASC').all();
+  for (const row of rows) {
+    const photo = rowToPhoto(row);
+    const list = map.get(photo.propertyId);
+    if (list) list.push(photo);
+    else map.set(photo.propertyId, [photo]);
+  }
+  return map;
+}
+
 // Init
 initSchema();
 
-module.exports = { db, rowToProperty, propertyToParams, rowToAnchor, safeJsonParse };
+module.exports = {
+  db,
+  rowToProperty,
+  propertyToParams,
+  rowToAnchor,
+  rowToPhoto,
+  getPhotosForProperty,
+  getPhotosMap,
+  safeJsonParse
+};

@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
-const { db, rowToProperty, propertyToParams, rowToAnchor } = require('../db');
+const { db, rowToProperty, propertyToParams, rowToAnchor, getPhotosForProperty, getPhotosMap } = require('../db');
 const { resolvePlate } = require('../nanjingPlates');
 const amap = require('../amap');
+const lsky = require('../lsky');
 
 async function enrichLocationAndDistances(propInput, existingProp = null) {
   const merged = existingProp ? { ...existingProp, ...propInput } : { ...propInput };
@@ -60,8 +61,9 @@ async function enrichLocationAndDistances(propInput, existingProp = null) {
 
 // GET /api/properties - 获取全部房源
 router.get('/', (req, res) => {
+  const photosMap = getPhotosMap();
   const rows = db.prepare('SELECT * FROM properties ORDER BY id').all();
-  res.json(rows.map(rowToProperty));
+  res.json(rows.map((r) => ({ ...rowToProperty(r), photos: photosMap.get(r.id) || [] })));
 });
 
 // POST /api/properties - 新增房源
@@ -86,7 +88,7 @@ router.post('/', async (req, res) => {
     `).run(params);
 
     const row = db.prepare('SELECT * FROM properties WHERE id = ?').get(info.lastInsertRowid);
-    res.status(201).json(rowToProperty(row));
+    res.status(201).json({ ...rowToProperty(row), photos: [] });
   } catch (err) {
     console.error('POST /api/properties error:', err);
     res.status(500).json({ error: '保存失败: ' + err.message });
@@ -121,18 +123,29 @@ router.put('/:id', async (req, res) => {
     `).run(params, id);
 
     const row = db.prepare('SELECT * FROM properties WHERE id = ?').get(id);
-    res.json(rowToProperty(row));
+    res.json({ ...rowToProperty(row), photos: getPhotosForProperty(id) });
   } catch (err) {
     console.error('PUT /api/properties/:id error:', err);
     res.status(500).json({ error: '更新失败: ' + err.message });
   }
 });
 
-// DELETE /api/properties/:id - 删除房源
-router.delete('/:id', (req, res) => {
+// DELETE /api/properties/:id - 删除房源（同步清理兰空图床上的关联照片）
+router.delete('/:id', async (req, res) => {
   const id = parseInt(req.params.id, 10);
+  const photoKeys = db
+    .prepare('SELECT lsky_key FROM property_photos WHERE property_id = ?')
+    .all(id)
+    .map((r) => r.lsky_key)
+    .filter(Boolean);
+
   const info = db.prepare('DELETE FROM properties WHERE id = ?').run(id);
   if (info.changes === 0) return res.status(404).json({ error: '房源不存在' });
+
+  if (photoKeys.length > 0 && lsky.isConfigured()) {
+    await Promise.allSettled(photoKeys.map((k) => lsky.deletePhoto(k, { ignoreMissing: true })));
+  }
+
   res.json({ success: true });
 });
 

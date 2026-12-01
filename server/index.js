@@ -26,7 +26,7 @@ function loadEnvFile() {
 
 loadEnvFile();
 
-const { db, rowToAnchor } = require('./db');
+const { db, rowToAnchor, getPhotosMap } = require('./db');
 const { mapRouter, anchorsRouter } = require('./routes/map');
 
 function createApp() {
@@ -45,10 +45,15 @@ function createApp() {
   app.use('/api/timeline', require('./routes/timeline'));
   app.use('/api/map', mapRouter);
   app.use('/api/anchors', anchorsRouter);
+  app.use('/api', require('./routes/photos'));
 
   // Export all data
   app.get('/api/export', (req, res) => {
-    const properties = db.prepare('SELECT * FROM properties ORDER BY id').all();
+    const photosMap = getPhotosMap();
+    const properties = db
+      .prepare('SELECT * FROM properties ORDER BY id')
+      .all()
+      .map((p) => ({ ...p, photos: photosMap.get(p.id) || [] }));
     const anchors = db.prepare('SELECT * FROM anchors ORDER BY sort_order, id').all().map(rowToAnchor);
     const sections = db.prepare('SELECT * FROM checklist_sections ORDER BY sort_order, id').all();
     const items = db.prepare('SELECT * FROM checklist_items ORDER BY sort_order, id').all();
@@ -81,6 +86,10 @@ function createApp() {
           tags, notes, favorite, rating_location, rating_quality, rating_value, added_date)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
+      const insertPhoto = db.prepare(`
+        INSERT INTO property_photos (property_id, lsky_key, url, thumbnail_url, origin_name, caption, size_kb)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `);
 
       const insertAnchor = db.prepare(
         'INSERT INTO anchors (name, icon, color, address, district, lng, lat, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
@@ -94,6 +103,7 @@ function createApp() {
         db.exec('DELETE FROM checklist_items');
         db.exec('DELETE FROM checklist_sections');
         db.exec('DELETE FROM timeline');
+        db.exec('DELETE FROM property_photos');
         db.exec('DELETE FROM properties');
 
         for (const p of data.properties) {
@@ -102,7 +112,7 @@ function createApp() {
           const distRaw = p.distanceCache !== undefined ? p.distanceCache : p.distance_cache;
           const distStr = typeof distRaw === 'string' ? distRaw : JSON.stringify(distRaw || {});
 
-          insertProp.run(
+          const propInfo = insertProp.run(
             p.name,
             p.layout || '',
             p.area || 0,
@@ -129,6 +139,23 @@ function createApp() {
             p.ratings?.value || p.rating_value || 0,
             p.addedDate || p.added_date || new Date().toISOString().slice(0, 10)
           );
+
+          if (Array.isArray(p.photos)) {
+            for (const ph of p.photos) {
+              const lskyKey = ph.lskyKey || ph.lsky_key || '';
+              const url = ph.url || '';
+              if (!lskyKey || !url) continue;
+              insertPhoto.run(
+                propInfo.lastInsertRowid,
+                lskyKey,
+                url,
+                ph.thumbnailUrl || ph.thumbnail_url || url,
+                ph.originName || ph.origin_name || '',
+                ph.caption || '',
+                Number(ph.sizeKb ?? ph.size_kb) || 0
+              );
+            }
+          }
         }
 
         if (Array.isArray(data.anchors) && data.anchors.length > 0) {

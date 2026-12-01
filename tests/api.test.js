@@ -7,10 +7,12 @@ const path = require('node:path');
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'house-test-'));
 const tmpDbPath = path.join(tmpDir, 'test-house.db');
 process.env.HOUSE_DB_PATH = tmpDbPath;
-// 确保测试中不会意外读取真实外网高德 Key
+// 确保测试中不会意外读取真实外网高德 Key 或兰空图床配置
 process.env.AMAP_WEB_KEY = '';
 process.env.AMAP_JS_KEY = '';
 process.env.AMAP_JS_SECURITY = '';
+process.env.LSKY_BASE_URL = '';
+process.env.LSKY_TOKEN = '';
 
 const { createApp } = require('../server/index');
 const { db } = require('../server/db');

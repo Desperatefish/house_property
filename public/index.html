@@ -475,6 +475,178 @@
         }
         .note-editor textarea:focus { outline: none; border-color: var(--sage); }
 
+        /* ===== Property Photos & Lightbox ===== */
+        .card-photos-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-hair);
+        }
+        .card-photos-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .photo-strip {
+            display: flex;
+            gap: 7px;
+            overflow-x: auto;
+            padding-bottom: 3px;
+            scrollbar-width: thin;
+        }
+        .photo-thumb {
+            position: relative;
+            flex: 0 0 64px;
+            width: 64px;
+            height: 64px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-subtle);
+            cursor: zoom-in;
+            transition: var(--transition);
+        }
+        .photo-thumb:hover {
+            transform: translateY(-1px);
+            border-color: var(--sage);
+            box-shadow: var(--shadow-xs);
+        }
+        .photo-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .photo-thumb-cap {
+            position: absolute;
+            left: 0; right: 0; bottom: 0;
+            padding: 1px 4px;
+            font-size: 9.5px;
+            color: #fff;
+            background: rgba(0, 0, 0, 0.58);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .lightbox-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 14, 22, 0.92);
+            backdrop-filter: blur(6px);
+            z-index: 1500;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 14px 18px;
+            color: #f1f5f9;
+        }
+        .lightbox-overlay.active { display: flex; animation: fadeIn 0.16s ease; }
+        .lightbox-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .lightbox-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .lightbox-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .lightbox-btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            font-family: inherit;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: var(--transition);
+        }
+        .lightbox-btn:hover { background: rgba(255, 255, 255, 0.18); }
+        .lightbox-btn.danger { background: rgba(220, 38, 38, 0.22); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+        .lightbox-btn.danger:hover { background: rgba(220, 38, 38, 0.4); }
+        .lightbox-stage {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 0;
+            margin: 10px 0;
+            overflow: auto;
+        }
+        .lightbox-stage img {
+            max-width: 92vw;
+            max-height: 74vh;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 14px 48px rgba(0, 0, 0, 0.55);
+            cursor: zoom-in;
+        }
+        .lightbox-stage.zoomed {
+            align-items: flex-start;
+            justify-content: flex-start;
+        }
+        .lightbox-stage.zoomed img {
+            max-width: none;
+            max-height: none;
+            width: auto;
+            height: auto;
+            margin: auto;
+            cursor: zoom-out;
+        }
+        .lightbox-nav {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 42px;
+            height: 54px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(15, 23, 42, 0.72);
+            color: #fff;
+            font-size: 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1510;
+        }
+        .lightbox-nav:hover { background: rgba(59, 130, 246, 0.55); }
+        .lightbox-nav.prev { left: 14px; }
+        .lightbox-nav.next { right: 14px; }
+        .lightbox-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            max-width: 680px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .lightbox-bottom input {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+        .lightbox-bottom input:focus { border-color: #60a5fa; }
+
         /* ===== Compact List Table View ===== */
         .list-table-wrap {
             overflow-x: auto;
@@ -1153,6 +1325,34 @@
         </div>
     </div>
 
+    <input type="file" id="photoFileInput" accept="image/*" multiple style="display:none" onchange="handlePhotoFileSelect(event)">
+
+    <!-- Fullscreen Photo Lightbox -->
+    <div class="lightbox-overlay" id="photoLightbox" onclick="if(event.target===this)closePhotoLightbox()">
+        <div class="lightbox-top">
+            <div class="lightbox-title">
+                <span id="lightboxTitle">实拍照片</span>
+                <span id="lightboxCounter" style="font-size:12px;color:#94a3b8;font-weight:400;"></span>
+            </div>
+            <div class="lightbox-actions">
+                <button type="button" class="lightbox-btn" id="lightboxZoomBtn" onclick="toggleLightboxZoom()">🔍 放大原图</button>
+                <a class="lightbox-btn" id="lightboxOpenOrigBtn" href="#" target="_blank" rel="noopener">↗ 新窗看原图</a>
+                <button type="button" class="lightbox-btn" onclick="triggerUploadFromLightbox()">＋ 加传照片</button>
+                <button type="button" class="lightbox-btn danger" id="lightboxDeleteBtn" onclick="deleteLightboxPhoto()">🗑 删除</button>
+                <button type="button" class="lightbox-btn" onclick="closePhotoLightbox()">✕ 关闭</button>
+            </div>
+        </div>
+        <div class="lightbox-stage" id="lightboxStage" onclick="if(event.target===this)closePhotoLightbox()">
+            <img id="lightboxImg" src="" alt="看房实拍大图" onclick="toggleLightboxZoom()">
+        </div>
+        <button type="button" class="lightbox-nav prev" id="lightboxPrevBtn" onclick="stepLightbox(-1)" title="上一张">‹</button>
+        <button type="button" class="lightbox-nav next" id="lightboxNextBtn" onclick="stepLightbox(1)" title="下一张">›</button>
+        <div class="lightbox-bottom">
+            <input type="text" id="lightboxCaptionInput" placeholder="给这张照片加一句看房备注，如：主卧南向采光、墙角渗水检查…" onkeydown="if(event.key==='Enter'){event.preventDefault();saveLightboxCaption();}">
+            <button type="button" class="lightbox-btn" onclick="saveLightboxCaption()">💾 保存备注</button>
+        </div>
+    </div>
+
     <script src="/vendor/leaflet/leaflet.js"></script>
     <script src="/js/nanjing-policy.js"></script>
     <script src="/js/map-engine.js"></script>
@@ -1184,6 +1384,9 @@
         let pkSelectedIds = JSON.parse(localStorage.getItem('pkSelectedIds') || '[]');
         let poiSearchManuallyEdited = false;
         const noteTimers = {};
+        let pendingUploadPropertyId = null;
+        const photoUploadStatus = {};
+        let lightboxState = { propertyId: null, index: 0, zoomed: false };
 
         // ===== API Helpers =====
         const API = '/api';
@@ -1632,6 +1835,7 @@
                                         }).join('')}
                                         <td>
                                             <div style="display:flex;gap:4px;">
+                                                <button class="icon-btn" onclick="${(p.photos && p.photos.length) ? `openPhotoLightbox(${p.id}, 0)` : `triggerPhotoUpload(${p.id})`}" title="${(p.photos && p.photos.length) ? `查看实拍(${p.photos.length}张)` : '上传实拍照片'}">${(p.photos && p.photos.length) ? `📷${p.photos.length}` : '📷'}</button>
                                                 <button class="icon-btn" onclick="calcProperty(${i})" title="算月供">🧮</button>
                                                 <button class="icon-btn fav ${p.favorite ? 'active' : ''}" onclick="toggleFav(${i})" title="收藏">${p.favorite ? '⭐' : '☆'}</button>
                                                 <button class="icon-btn" onclick="editProperty(${i})" title="编辑">✏️</button>
@@ -1719,6 +1923,22 @@
                         ${commuteChips ? `<div class="card-commute">${commuteChips}</div>` : ''}
                     </div>` : ''}
 
+                    <div class="card-photos-bar">
+                        <div class="card-photos-head">
+                            <span>📷 实拍照片${(p.photos && p.photos.length) ? ` <strong>${p.photos.length}张</strong>` : ''}</span>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                ${photoUploadStatus[p.id] ? `<span style="font-size:11px;color:var(--sage);">${escapeHtml(photoUploadStatus[p.id])}</span>` : ''}
+                                <button class="btn btn-xs" onclick="triggerPhotoUpload(${p.id})">＋ 传照片</button>
+                            </div>
+                        </div>
+                        ${(p.photos && p.photos.length) ? `<div class="photo-strip">${p.photos.map((ph, pi) => `
+                            <div class="photo-thumb" onclick="openPhotoLightbox(${p.id}, ${pi})" title="${escapeHtml(ph.caption || ph.originName || '点击查看大图')}">
+                                <img src="${escapeHtml(ph.thumbnailUrl || ph.url)}" loading="lazy" alt="${escapeHtml(ph.caption || '看房照片')}">
+                                ${ph.caption ? `<div class="photo-thumb-cap">${escapeHtml(ph.caption)}</div>` : ''}
+                            </div>
+                        `).join('')}</div>` : ''}
+                    </div>
+
                     <div class="card-note-bar">
                         <div class="note-preview" onclick="toggleInlineNote(${p.id})" title="点击编辑笔记">
                             ${p.notes ? escapeHtml(p.notes) : '<span style="color:var(--text-muted)">暂无看房笔记，点击补充…</span>'}
@@ -1755,6 +1975,199 @@
             noteTimers[prop.id] = setTimeout(() => {
                 api(`/properties/${prop.id}`, { method: 'PUT', body: { notes: val } });
             }, 500);
+        }
+
+        // ===== Property Photos & Lightbox =====
+        function triggerPhotoUpload(propId) {
+            pendingUploadPropertyId = propId;
+            const input = document.getElementById('photoFileInput');
+            input.value = '';
+            input.click();
+        }
+
+        function triggerUploadFromLightbox() {
+            if (!lightboxState.propertyId) return;
+            triggerPhotoUpload(lightboxState.propertyId);
+        }
+
+        async function preparePhotoForUpload(file) {
+            if (file.size > 30 * 1024 * 1024) {
+                throw new Error(`「${file.name}」超过 30MB 单张限制`);
+            }
+            const lower = (file.name || '').toLowerCase();
+            const isHeic = lower.endsWith('.heic') || lower.endsWith('.heif') || /image\/hei[cf]/i.test(file.type || '');
+            if (!isHeic) {
+                return { blob: file, filename: file.name || 'photo.jpg', type: file.type || 'image/jpeg' };
+            }
+
+            // Safari/macOS 等支持原生解码 HEIC 时，转为高清 JPEG（原分辨率、0.93 质量）保证跨设备可看
+            try {
+                const url = URL.createObjectURL(file);
+                try {
+                    const img = new Image();
+                    await new Promise((resolve, reject) => {
+                        img.onload = resolve;
+                        img.onerror = reject;
+                        img.src = url;
+                    });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.naturalWidth || img.width;
+                    canvas.height = img.naturalHeight || img.height;
+                    canvas.getContext('2d').drawImage(img, 0, 0);
+                    const jpegBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.93));
+                    if (!jpegBlob) throw new Error('canvas encode failed');
+                    const baseName = (file.name || 'photo').replace(/\.(heic|heif)$/i, '') || 'photo';
+                    return { blob: jpegBlob, filename: `${baseName}.jpg`, type: 'image/jpeg' };
+                } finally {
+                    URL.revokeObjectURL(url);
+                }
+            } catch (_) {
+                throw new Error(`「${file.name}」为 HEIC 格式且当前浏览器无法直接转码，请在相册选图或转为 JPG/PNG`);
+            }
+        }
+
+        async function handlePhotoFileSelect(event) {
+            const files = Array.from(event.target.files || []);
+            const propId = pendingUploadPropertyId;
+            if (!propId || files.length === 0) return;
+
+            const prop = properties.find((x) => x.id === propId);
+            if (!prop) return;
+
+            let okCount = 0;
+            const errors = [];
+            for (let i = 0; i < files.length; i++) {
+                photoUploadStatus[propId] = `上传中 ${i + 1}/${files.length}…`;
+                renderProperties();
+                try {
+                    const prepared = await preparePhotoForUpload(files[i]);
+                    const res = await fetch(`/api/properties/${propId}/photos`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': prepared.type || 'image/jpeg',
+                            'X-File-Name': encodeURIComponent(prepared.filename || 'photo.jpg')
+                        },
+                        body: prepared.blob
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) throw new Error(data.error || `上传失败 (${res.status})`);
+                    prop.photos = prop.photos || [];
+                    prop.photos.push(data);
+                    okCount++;
+                } catch (err) {
+                    errors.push(err.message);
+                }
+            }
+
+            delete photoUploadStatus[propId];
+            renderProperties();
+            if (document.getElementById('tab-map')?.classList.contains('active')) renderMapFloatingCard();
+            if (lightboxState.propertyId === propId && okCount > 0) {
+                lightboxState.index = Math.max(0, (prop.photos || []).length - 1);
+                renderLightbox();
+            }
+
+            if (errors.length === 0) {
+                showToast(`✅ 已上传 ${okCount} 张原图至兰空图床`);
+            } else if (okCount > 0) {
+                showToast(`⚠️ 成功 ${okCount} 张，${errors.length} 张失败：${errors[0]}`);
+            } else {
+                showToast(`⚠️ ${errors[0]}`);
+            }
+        }
+
+        function openPhotoLightbox(propId, index = 0) {
+            const prop = properties.find((x) => x.id === propId);
+            const photos = prop?.photos || [];
+            if (!prop || photos.length === 0) return;
+            lightboxState = {
+                propertyId: propId,
+                index: Math.max(0, Math.min(index, photos.length - 1)),
+                zoomed: false
+            };
+            renderLightbox();
+            document.getElementById('photoLightbox').classList.add('active');
+        }
+
+        function closePhotoLightbox() {
+            lightboxState.propertyId = null;
+            lightboxState.zoomed = false;
+            document.getElementById('photoLightbox').classList.remove('active');
+        }
+
+        function stepLightbox(delta) {
+            const prop = properties.find((x) => x.id === lightboxState.propertyId);
+            const photos = prop?.photos || [];
+            if (photos.length <= 1) return;
+            lightboxState.index = (lightboxState.index + delta + photos.length) % photos.length;
+            lightboxState.zoomed = false;
+            renderLightbox();
+        }
+
+        function toggleLightboxZoom(forceState = null) {
+            lightboxState.zoomed = forceState !== null ? forceState : !lightboxState.zoomed;
+            const stage = document.getElementById('lightboxStage');
+            const btn = document.getElementById('lightboxZoomBtn');
+            if (stage) stage.classList.toggle('zoomed', lightboxState.zoomed);
+            if (btn) btn.textContent = lightboxState.zoomed ? '↩ 适应屏幕' : '🔍 放大原图';
+        }
+
+        function renderLightbox() {
+            const prop = properties.find((x) => x.id === lightboxState.propertyId);
+            const photos = prop?.photos || [];
+            if (!prop || photos.length === 0) {
+                closePhotoLightbox();
+                return;
+            }
+            if (lightboxState.index >= photos.length) lightboxState.index = photos.length - 1;
+            const photo = photos[lightboxState.index];
+
+            document.getElementById('lightboxTitle').textContent = prop.name;
+            document.getElementById('lightboxCounter').textContent = `第 ${lightboxState.index + 1} / ${photos.length} 张${photo.sizeKb ? ` · ${photo.sizeKb > 1024 ? (photo.sizeKb / 1024).toFixed(1) + 'MB' : Math.round(photo.sizeKb) + 'KB'}` : ''}`;
+            document.getElementById('lightboxImg').src = photo.url;
+            document.getElementById('lightboxOpenOrigBtn').href = photo.url;
+            document.getElementById('lightboxCaptionInput').value = photo.caption || '';
+            document.getElementById('lightboxPrevBtn').style.display = photos.length > 1 ? 'flex' : 'none';
+            document.getElementById('lightboxNextBtn').style.display = photos.length > 1 ? 'flex' : 'none';
+            toggleLightboxZoom(lightboxState.zoomed);
+        }
+
+        async function saveLightboxCaption() {
+            const prop = properties.find((x) => x.id === lightboxState.propertyId);
+            const photo = prop?.photos?.[lightboxState.index];
+            if (!photo) return;
+            const caption = document.getElementById('lightboxCaptionInput').value.trim();
+            try {
+                const updated = await api(`/photos/${photo.id}`, { method: 'PATCH', body: { caption } });
+                photo.caption = updated.caption;
+                renderProperties();
+                showToast('✅ 已更新照片备注');
+            } catch (err) {
+                showToast('⚠️ 保存备注失败: ' + err.message);
+            }
+        }
+
+        async function deleteLightboxPhoto() {
+            const prop = properties.find((x) => x.id === lightboxState.propertyId);
+            const photos = prop?.photos || [];
+            const photo = photos[lightboxState.index];
+            if (!photo) return;
+            if (!confirm('确认删除这张实拍照片？将同时从兰空图床永久移除。')) return;
+            try {
+                await api(`/photos/${photo.id}`, { method: 'DELETE' });
+                photos.splice(lightboxState.index, 1);
+                renderProperties();
+                if (document.getElementById('tab-map')?.classList.contains('active')) renderMapFloatingCard();
+                if (photos.length === 0) {
+                    closePhotoLightbox();
+                } else {
+                    lightboxState.zoomed = false;
+                    renderLightbox();
+                }
+                showToast('🗑 已从看板和图床删除照片');
+            } catch (err) {
+                showToast('⚠️ 删除失败: ' + err.message);
+            }
         }
 
         async function toggleFav(idx) {
@@ -2256,6 +2669,7 @@
                     <button class="btn btn-xs btn-primary" onclick="calcProperty(${idx})">🧮 带入算月供</button>
                     <button class="btn btn-xs" onclick="editProperty(${idx}, true)">✏️ 调定位</button>
                     <button class="btn btn-xs" onclick="refreshSingleDistance(${prop.id})">🔄 刷新通勤</button>
+                    <button class="btn btn-xs" onclick="${(prop.photos && prop.photos.length) ? `openPhotoLightbox(${prop.id}, 0)` : `triggerPhotoUpload(${prop.id})`}">${(prop.photos && prop.photos.length) ? `📷 实拍(${prop.photos.length})` : '📷 传照片'}</button>
                 </div>
             `;
             card.classList.add('active');
@@ -2833,6 +3247,14 @@
             }
         });
         document.addEventListener('keydown', function (e) {
+            if (lightboxState.propertyId) {
+                if (e.key === 'Escape') { closePhotoLightbox(); return; }
+                if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+                    if (e.key === 'ArrowLeft') { stepLightbox(-1); return; }
+                    if (e.key === 'ArrowRight') { stepLightbox(1); return; }
+                }
+                return;
+            }
             if (e.key === 'Escape') {
                 closeAddModal();
                 closeAnchorModal();
