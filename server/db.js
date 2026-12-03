@@ -72,29 +72,14 @@ function initSchema() {
   addColumnIfMissing('properties', 'lat', 'REAL');
   addColumnIfMissing('properties', 'distance_cache', "TEXT DEFAULT '{}'");
 
+  // 时间线、看房清单已从产品和接口移除，清掉旧库残留表。
   db.exec(`
-    CREATE TABLE IF NOT EXISTS checklist_sections (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      title TEXT NOT NULL,
-      sort_order INTEGER DEFAULT 0
-    );
+    DROP TABLE IF EXISTS checklist_items;
+    DROP TABLE IF EXISTS checklist_sections;
+    DROP TABLE IF EXISTS timeline;
+  `);
 
-    CREATE TABLE IF NOT EXISTS checklist_items (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      section_id INTEGER NOT NULL REFERENCES checklist_sections(id) ON DELETE CASCADE,
-      text TEXT NOT NULL,
-      done INTEGER DEFAULT 0,
-      sort_order INTEGER DEFAULT 0
-    );
-
-    CREATE TABLE IF NOT EXISTS timeline (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      date TEXT NOT NULL,
-      title TEXT,
-      content TEXT,
-      created_at TEXT DEFAULT (datetime('now','localtime'))
-    );
-
+  db.exec(`
     CREATE TABLE IF NOT EXISTS anchors (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,

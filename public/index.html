@@ -2653,12 +2653,14 @@
             }
         }
 
-        async function refreshSingleDistance(propertyId) {
+        async function refreshSingleDistance(propertyId, { includeMetro = true, silent = false } = {}) {
             try {
-                const res = await api('/map/refresh-distances', { method: 'POST', body: { propertyId, includeRoutes: true, includeMetro: true } });
+                const res = await api('/map/refresh-distances', { method: 'POST', body: { propertyId, includeRoutes: true, includeMetro } });
                 properties = res.properties;
                 renderAll();
-                showToast(res.mode === 'amap' ? '✅ 已更新高德驾车、公共交通通勤及最近地铁站' : '✅ 已重算直线距离');
+                if (!silent) {
+                    showToast(res.mode === 'amap' ? '✅ 已更新高德驾车、公共交通通勤及最近地铁站' : '✅ 已重算直线距离');
+                }
             } catch (err) {
                 showToast('⚠️ 刷新失败: ' + err.message);
             }
@@ -3035,16 +3037,26 @@
                 notes: document.getElementById('inputNotes').value.trim()
             };
 
-            if (editIdx >= 0) {
-                const updated = await api(`/properties/${properties[editIdx].id}`, { method: 'PUT', body: prop });
-                properties[editIdx] = updated;
-            } else {
-                const created = await api('/properties', { method: 'POST', body: prop });
-                properties.push(created);
+            let saved;
+            try {
+                if (editIdx >= 0) {
+                    saved = await api(`/properties/${properties[editIdx].id}`, { method: 'PUT', body: prop });
+                    properties[editIdx] = saved;
+                } else {
+                    saved = await api('/properties', { method: 'POST', body: prop });
+                    properties.push(saved);
+                }
+            } catch (err) {
+                showToast('⚠️ 保存失败: ' + err.message);
+                return;
             }
 
             closeAddModal();
             renderAll();
+            // 房源已落库。有高德 Key 时再补驾车/公共交通；地铁栏留空才覆盖，避免冲掉手填站名。
+            if (saved.routesPending) {
+                refreshSingleDistance(saved.id, { includeMetro: !prop.metro, silent: true });
+            }
         }
 
         // ===== Tabs =====

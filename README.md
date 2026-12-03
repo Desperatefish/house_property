@@ -40,8 +40,7 @@
 │   └── routes/
 │       ├── properties.js     # 房源 CRUD + 自动片区/距离/地铁测算
 │       ├── map.js            # /api/map/* 地图代理与 /api/anchors 锚点 CRUD
-│       ├── timeline.js       # 时间线 CRUD
-│       └── checklist.js      # 历史保留清单接口
+│       └── photos.js         # 看房实拍：上传、备注、删除
 ├── public/
 │   ├── index.html            # 单页主看板界面
 │   ├── js/
@@ -100,15 +99,14 @@ npm start
 
 | 方法 | 路径 | 说明 |
 | :--- | :--- | :--- |
-| `GET/POST/PUT/DELETE` | `/api/properties(/:id)` | 房源增删改查（保存坐标时自动补片区、算距离与最近地铁） |
+| `GET/POST/PUT/DELETE` | `/api/properties(/:id)` | 房源增删改查。保存时同步补片区与直线距离；响应里 `routesPending` 为真时，再调通勤刷新补驾车/公共交通，地铁栏为空才补最近地铁 |
 | `GET/POST/PUT/DELETE` | `/api/anchors(/:id)` | 常用地点锚点管理（修改坐标后自动重算关联距离） |
 | `GET` | `/api/map/config` | 获取前端地图 JS Key（不暴露 `AMAP_WEB_KEY`）及南京板块列表 |
 | `GET` | `/api/map/search?q=` | 搜索南京小区/地标（带内存缓存与离线兜底） |
 | `GET` | `/api/map/regeo?lng=&lat=` | 经纬度逆地理与南京板块判定 |
 | `GET` | `/api/map/nearest-metro?lng=&lat=` | 自动搜索最近开通地铁站并规划真实步行距离 |
 | `POST` | `/api/map/refresh-distances` | 批量计算并缓存各房源到全部锚点的驾车/公共交通耗时 |
-| `GET/POST/PUT/DELETE` | `/api/timeline(/:id)` | 买房时间线记录 |
-| `GET/POST` | `/api/export`, `/api/import` | 后台 JSON 全量数据备份与恢复接口 |
+| `GET/POST` | `/api/export`, `/api/import` | 房源、锚点与照片的 JSON 备份与恢复。旧备份里的时间线、清单字段会被忽略 |
 
 ## 云端部署与数据同步说明
 

@@ -101,8 +101,16 @@ test('anchors update and property creation auto-resolve plate and compute straig
   assert.equal(prop.district, '江宁区');
   assert.equal(prop.plate, '九龙湖');
   assert.ok(prop.distanceCache[String(myHome.id)].straightKm > 1);
+  assert.equal(prop.distanceCache[String(myHome.id)].mode, 'straight');
+  assert.equal(prop.routesPending, false);
   assert.ok(prop.distanceCache[String(gfHome.id)].straightKm > 3);
   assert.ok(prop.distanceCache[String(company.id)].straightKm > 7);
+
+  const noted = await req(`/api/properties/${prop.id}`, { method: 'PUT', body: { notes: '边户' } });
+  assert.equal(noted.status, 200);
+  assert.equal(noted.data.notes, '边户');
+  assert.equal(noted.data.routesPending, false);
+  assert.ok(noted.data.distanceCache[String(myHome.id)].straightKm > 1);
 
   // 修改我家位置后，房源缓存距离自动随之重算
   await req(`/api/anchors/${myHome.id}`, {
@@ -131,14 +139,18 @@ test('export and import preserve anchors and remain backward compatible with leg
   assert.equal(exp.status, 200);
   assert.ok(Array.isArray(exp.data.anchors));
   assert.ok(Array.isArray(exp.data.properties));
+  assert.equal(exp.data.checklist, undefined);
+  assert.equal(exp.data.timeline, undefined);
 
-  // 测试导入旧版（无 anchors / lng / lat）备份数据不会报错
+  // 旧备份里的时间线、清单已不再入库，但不能因此导入失败
   const legacyImport = await req('/api/import', {
     method: 'POST',
     body: {
       properties: [
         { name: '老备份测试房', area: 89, price: 185, yearBuilt: 2018, tags: ['满五'] }
-      ]
+      ],
+      checklist: [{ title: '旧清单', items: ['看房'] }],
+      timeline: [{ date: '2024-01-01', title: '旧记录', content: '已废弃' }]
     }
   });
   assert.equal(legacyImport.status, 200);

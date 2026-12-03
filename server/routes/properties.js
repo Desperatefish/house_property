@@ -28,35 +28,33 @@ async function enrichLocationAndDistances(propInput, existingProp = null) {
     if (!merged.plate && resolved.plate) merged.plate = resolved.plate;
   }
 
-  // 坐标变化或首次带坐标保存时，自动计算各锚点距离（有高德 Key 时顺带算驾车与地铁，以及最近地铁站）
+  // 落库只做本地片区与直线距离。驾车/公共交通要按锚点串行打高德，不能挡在保存前面。
   const coordsChanged =
     !existingProp ||
     merged.lng !== existingProp.lng ||
     merged.lat !== existingProp.lat;
 
-  if (hasCoords && (coordsChanged || propInput.refreshRoutes)) {
+  if (hasCoords && coordsChanged) {
     const anchors = db.prepare('SELECT * FROM anchors ORDER BY sort_order, id').all().map(rowToAnchor);
-    merged.distanceCache = await amap.computePropertyDistances(merged, anchors, {
-      includeRoutes: propInput.refreshRoutes !== false
-    });
+    merged.distanceCache = await amap.computePropertyDistances(merged, anchors, { includeRoutes: false });
+    merged.touchDistanceCache = true;
   } else if (!hasCoords && existingProp && existingProp.lng !== null && merged.lng === null) {
     merged.distanceCache = {};
+    merged.touchDistanceCache = true;
   }
 
-  const shouldAutoMetro =
-    hasCoords &&
-    amap.hasWebKey() &&
-    propInput.refreshMetro !== false &&
-    (propInput.refreshMetro === true || !merged.metro || (coordsChanged && !propInput.metro));
-
-  if (shouldAutoMetro) {
-    const metroRes = await amap.findNearestMetro(merged.lng, merged.lat);
-    if (metroRes && metroRes.text) {
-      merged.metro = metroRes.text;
-    }
-  }
-
+  // 部分更新（只改笔记/收藏）不能回写这两列，否则会盖掉正在补算的通勤缓存。
+  merged.touchMetro = Object.prototype.hasOwnProperty.call(propInput, 'metro');
+  merged.routesPending = Boolean(hasCoords && coordsChanged && amap.hasWebKey());
   return merged;
+}
+
+function withColumnGuards(params, enriched) {
+  return {
+    ...params,
+    touch_distance: enriched.touchDistanceCache ? 1 : 0,
+    touch_metro: enriched.touchMetro ? 1 : 0
+  };
 }
 
 // GET /api/properties - 获取全部房源
@@ -76,6 +74,7 @@ router.post('/', async (req, res) => {
   try {
     const enriched = await enrichLocationAndDistances(p, null);
     const params = propertyToParams(enriched);
+    const routesPending = enriched.routesPending;
     const info = db.prepare(`
       INSERT INTO properties (name, layout, area, price, deal_price, orientation, floor, metro,
         year_built, property_years, decoration, building_type, property_type,
@@ -88,7 +87,7 @@ router.post('/', async (req, res) => {
     `).run(params);
 
     const row = db.prepare('SELECT * FROM properties WHERE id = ?').get(info.lastInsertRowid);
-    res.status(201).json({ ...rowToProperty(row), photos: [] });
+    res.status(201).json({ ...rowToProperty(row), photos: [], routesPending });
   } catch (err) {
     console.error('POST /api/properties error:', err);
     res.status(500).json({ error: '保存失败: ' + err.message });
@@ -104,17 +103,19 @@ router.put('/:id', async (req, res) => {
   try {
     const existingProp = rowToProperty(existingRow);
     const enriched = await enrichLocationAndDistances(req.body, existingProp);
-    const params = propertyToParams(enriched);
+    const params = withColumnGuards(propertyToParams(enriched), enriched);
 
     db.prepare(`
       UPDATE properties SET
         name = @name, layout = @layout, area = @area, price = @price, deal_price = @deal_price,
-        orientation = @orientation, floor = @floor, metro = @metro,
+        orientation = @orientation, floor = @floor,
+        metro = CASE WHEN @touch_metro = 1 THEN @metro ELSE metro END,
         year_built = @year_built, property_years = @property_years,
         decoration = @decoration, building_type = @building_type,
         property_type = @property_type,
         address = @address, district = @district, plate = @plate,
-        lng = @lng, lat = @lat, distance_cache = @distance_cache,
+        lng = @lng, lat = @lat,
+        distance_cache = CASE WHEN @touch_distance = 1 THEN @distance_cache ELSE distance_cache END,
         tags = @tags, notes = @notes, favorite = @favorite,
         rating_location = @rating_location, rating_quality = @rating_quality,
         rating_value = @rating_value, added_date = @added_date,
@@ -123,7 +124,7 @@ router.put('/:id', async (req, res) => {
     `).run(params, id);
 
     const row = db.prepare('SELECT * FROM properties WHERE id = ?').get(id);
-    res.json({ ...rowToProperty(row), photos: getPhotosForProperty(id) });
+    res.json({ ...rowToProperty(row), photos: getPhotosForProperty(id), routesPending: enriched.routesPending });
   } catch (err) {
     console.error('PUT /api/properties/:id error:', err);
     res.status(500).json({ error: '更新失败: ' + err.message });
