@@ -80,11 +80,11 @@ function createApp() {
 
     try {
       const insertProp = db.prepare(`
-        INSERT INTO properties (name, layout, area, price, orientation, floor, metro,
+        INSERT INTO properties (name, layout, area, price, deal_price, orientation, floor, metro,
           year_built, property_years, decoration, building_type, property_type,
           address, district, plate, lng, lat, distance_cache,
           tags, notes, favorite, rating_location, rating_quality, rating_value, added_date)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
       const insertPhoto = db.prepare(`
         INSERT INTO property_photos (property_id, lsky_key, url, thumbnail_url, origin_name, caption, size_kb)
@@ -112,11 +112,15 @@ function createApp() {
           const distRaw = p.distanceCache !== undefined ? p.distanceCache : p.distance_cache;
           const distStr = typeof distRaw === 'string' ? distRaw : JSON.stringify(distRaw || {});
 
+          const dealPriceRaw = p.dealPrice !== undefined ? p.dealPrice : p.deal_price;
+          const dealPrice = dealPriceRaw !== null && dealPriceRaw !== undefined && dealPriceRaw !== '' && Number.isFinite(Number(dealPriceRaw)) ? Number(dealPriceRaw) : null;
+
           const propInfo = insertProp.run(
             p.name,
             p.layout || '',
             p.area || 0,
             p.price,
+            dealPrice,
             p.orientation || '',
             p.floor || '',
             p.metro || '',

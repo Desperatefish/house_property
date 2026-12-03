@@ -64,6 +64,7 @@ function initSchema() {
   `);
 
   addColumnIfMissing('properties', 'property_type', "TEXT DEFAULT '二手房'");
+  addColumnIfMissing('properties', 'deal_price', 'REAL');
   addColumnIfMissing('properties', 'address', "TEXT DEFAULT ''");
   addColumnIfMissing('properties', 'district', "TEXT DEFAULT ''");
   addColumnIfMissing('properties', 'plate', "TEXT DEFAULT ''");
@@ -141,6 +142,7 @@ function rowToProperty(row) {
     layout: row.layout,
     area: row.area,
     price: row.price,
+    dealPrice: toNullableNumber(row.deal_price),
     orientation: row.orientation,
     floor: row.floor,
     metro: row.metro,
@@ -168,6 +170,7 @@ function propertyToParams(p) {
     layout: p.layout || '',
     area: Number(p.area) || 0,
     price: p.price,
+    deal_price: toNullableNumber(p.dealPrice),
     orientation: p.orientation || '',
     floor: p.floor || '',
     metro: p.metro || '',

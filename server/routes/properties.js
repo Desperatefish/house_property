@@ -77,11 +77,11 @@ router.post('/', async (req, res) => {
     const enriched = await enrichLocationAndDistances(p, null);
     const params = propertyToParams(enriched);
     const info = db.prepare(`
-      INSERT INTO properties (name, layout, area, price, orientation, floor, metro,
+      INSERT INTO properties (name, layout, area, price, deal_price, orientation, floor, metro,
         year_built, property_years, decoration, building_type, property_type,
         address, district, plate, lng, lat, distance_cache,
         tags, notes, favorite, rating_location, rating_quality, rating_value, added_date)
-      VALUES (@name, @layout, @area, @price, @orientation, @floor, @metro,
+      VALUES (@name, @layout, @area, @price, @deal_price, @orientation, @floor, @metro,
         @year_built, @property_years, @decoration, @building_type, @property_type,
         @address, @district, @plate, @lng, @lat, @distance_cache,
         @tags, @notes, @favorite, @rating_location, @rating_quality, @rating_value, @added_date)
@@ -108,7 +108,7 @@ router.put('/:id', async (req, res) => {
 
     db.prepare(`
       UPDATE properties SET
-        name = @name, layout = @layout, area = @area, price = @price,
+        name = @name, layout = @layout, area = @area, price = @price, deal_price = @deal_price,
         orientation = @orientation, floor = @floor, metro = @metro,
         year_built = @year_built, property_years = @property_years,
         decoration = @decoration, building_type = @building_type,

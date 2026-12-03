@@ -202,60 +202,7 @@
         .btn-xs { padding: 4px 8px; font-size: 11px; box-shadow: none; }
         .btn.active-pill { background: var(--sage-soft); border-color: var(--sage); color: var(--sage); font-weight: 600; }
 
-        /* ===== Top Budget Boundary Bar ===== */
-        .budget-bar {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(180px, 1fr));
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-        .budget-card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-hair);
-            border-radius: var(--radius-md);
-            padding: 11px 15px;
-            box-shadow: var(--shadow-xs);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 3px;
-        }
-        .budget-card.highlight {
-            background: var(--bg-highlight-card);
-            border-color: var(--sage-border);
-        }
-        .budget-label {
-            font-size: 12px;
-            color: var(--text-muted);
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .budget-value {
-            font-size: 21px;
-            font-weight: 700;
-            color: var(--text-primary);
-            letter-spacing: -0.5px;
-            display: flex;
-            align-items: baseline;
-            gap: 4px;
-        }
-        .budget-value.sage { color: var(--sage); }
-        .budget-value.terracotta { color: var(--terracotta); }
-        .budget-value.slate { color: var(--slate); }
-        .budget-inline-input {
-            width: 78px;
-            background: transparent;
-            border: none;
-            border-bottom: 1.5px dashed var(--border-strong);
-            color: inherit;
-            font: inherit;
-            outline: none;
-            padding: 0 2px;
-        }
-        .budget-inline-input:focus { border-bottom-color: var(--sage); }
-        .budget-sub { font-size: 11px; color: var(--text-secondary); }
+
 
         /* ===== Tabs ===== */
         .tabs {
@@ -269,7 +216,10 @@
             width: fit-content;
             max-width: 100%;
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
         }
+        .tabs::-webkit-scrollbar { display: none; }
         .tab {
             padding: 8px 16px;
             border: none;
@@ -416,10 +366,10 @@
         .icon-btn.pk.active { background: var(--sage); color: #fff; border-color: var(--sage); font-weight: 600; }
         .icon-btn.del:hover { background: var(--brick-soft); color: var(--brick); border-color: var(--brick-border); }
 
-        /* 4-column core decision strip */
+        /* 3-column objective property metrics strip */
         .metrics-strip {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 8px;
             padding: 10px 12px;
             background: var(--bg-subtle);
@@ -428,10 +378,22 @@
         }
         .metric-cell { min-width: 0; }
         .metric-label { font-size: 10px; color: var(--text-muted); }
-        .metric-val { font-size: 15px; font-weight: 700; color: var(--text-primary); line-height: 1.3; }
+        .metric-val { font-size: 15px; font-weight: 700; color: var(--text-primary); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .metric-val.price { color: var(--terracotta); }
-        .metric-val.monthly { color: var(--sage); }
-        .metric-sub { font-size: 10px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .metric-sub { font-size: 10.5px; color: var(--text-secondary); line-height: 1.35; overflow-wrap: anywhere; }
+        .loc-preview-pill {
+            margin-top: 7px;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-hair);
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
 
         .card-commute {
             display: flex;
@@ -939,21 +901,54 @@
         }
 
         @media (max-width: 1024px) {
-            .budget-bar { grid-template-columns: repeat(2, 1fr); }
-            #mapCanvas { height: clamp(460px, calc(100vh - 250px), 620px); }
+            #mapCanvas { height: clamp(460px, calc(100vh - 230px), 620px); }
             .calc-container { grid-template-columns: 1fr; }
         }
         @media (max-width: 640px) {
-            .app { padding: 0 12px 36px; }
-            .header { padding: 14px 0 10px; }
-            .budget-bar { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-            .budget-value { font-size: 19px; }
-            .property-grid { grid-template-columns: 1fr; }
-            .metrics-strip { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-            .form-grid-2 { grid-template-columns: 1fr; }
-            .modal { width: 96%; padding: 18px 14px; }
-            #mapCanvas { height: 480px; }
-            .map-floating-card { top: auto; bottom: 10px; right: 10px; left: 10px; width: auto; max-width: none; }
+            .app { padding: 0 10px calc(28px + env(safe-area-inset-bottom)); }
+            .header { padding: 12px 0 10px; gap: 8px; }
+            .header h1 { font-size: 18px; }
+            .header-subtitle { font-size: 11px; }
+            .tabs { width: 100%; }
+            .tab { flex: 1; text-align: center; padding: 9px 10px; font-size: 12.5px; }
+            .prop-toolbar { padding: 10px; gap: 8px; }
+            .toolbar-search { flex: 1 1 100%; min-width: 0; font-size: 16px; padding: 9px 12px; }
+            .toolbar-select { font-size: 14px; padding: 7px 8px; max-width: 48%; }
+            .property-grid { grid-template-columns: 1fr; gap: 12px; }
+            .property-card { padding: 14px; gap: 10px; }
+            .metrics-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 9px; }
+            .metric-val { font-size: 14px; }
+            .metric-sub { font-size: 10px; }
+            .list-table th:nth-child(2), .list-table td:nth-child(2) {
+                position: sticky; left: 0; z-index: 2;
+                background: var(--bg-surface);
+                box-shadow: 2px 0 6px rgba(0, 0, 0, 0.06);
+                max-width: 138px;
+                white-space: normal;
+            }
+            .list-table th:nth-child(2) { background: var(--bg-subtle); }
+            .calc-panel { padding: 16px 14px; }
+            .form-grid-2 { grid-template-columns: 1fr; gap: 0; }
+            .form-group input, .form-group select, .form-group textarea, .lightbox-bottom input { font-size: 16px; }
+            .modal-overlay { align-items: flex-end; }
+            .modal {
+                width: 100%; max-width: 100%; max-height: 92dvh;
+                border-radius: 18px 18px 0 0;
+                padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+            }
+            .modal-actions .btn { min-height: 42px; flex: 1; }
+            .map-toolbar { padding: 8px 10px; gap: 8px; }
+            .anchor-pills { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; min-width: 0; width: 100%; }
+            .anchor-pills::-webkit-scrollbar { display: none; }
+            .anchor-pill { flex-shrink: 0; }
+            .map-actions { width: 100%; justify-content: flex-start; }
+            #mapCanvas { height: calc(100dvh - 245px); min-height: 430px; }
+            .map-floating-card { top: auto; bottom: 10px; right: 10px; left: 10px; width: auto; max-width: none; max-height: 48dvh; overflow-y: auto; padding: 12px 13px; }
+            .lightbox-overlay { padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); }
+            .lightbox-nav { width: 32px; height: 42px; font-size: 18px; }
+            .lightbox-nav.prev { left: 6px; }
+            .lightbox-nav.next { right: 6px; }
+            .lightbox-btn { padding: 5px 9px; font-size: 11.5px; }
         }
     </style>
 </head>
@@ -964,7 +959,7 @@
                 <div class="logo">🏠</div>
                 <div>
                     <h1>买房决策看板</h1>
-                    <div class="header-subtitle">南京购房 · 资金边界 · 片区与三点通勤</div>
+                    <div class="header-subtitle">南京看房协作 · 挂牌/成交对比 · 地图通勤与实拍</div>
                 </div>
             </div>
             <div class="header-actions">
@@ -972,9 +967,6 @@
                 <button class="btn btn-primary" onclick="openAddModal()">＋ 添加房源</button>
             </div>
         </header>
-
-        <!-- Budget Boundary Bar (replaces meaningless averages) -->
-        <div class="budget-bar" id="budgetBar"></div>
 
         <!-- Tabs -->
         <div class="tabs">
@@ -991,8 +983,7 @@
                 <select class="toolbar-select" id="propPlateFilter" onchange="renderProperties()">
                     <option value="">全部片区</option>
                 </select>
-                <button class="btn btn-sm" id="filterFavBtn" onclick="toggleQuickFilter('fav')">⭐ 仅看收藏</button>
-                <button class="btn btn-sm" id="filterBudgetBtn" onclick="toggleQuickFilter('budget')">✅ 仅看预算内</button>
+                <button class="btn btn-sm" id="filterFavBtn" onclick="toggleQuickFilter('fav')">⭐ 收藏</button>
                 <select class="toolbar-select" id="sortSelect" onchange="renderProperties()"></select>
                 <div class="view-switch">
                     <button id="viewCardsBtn" class="active" onclick="setPropertyView('cards')">🃏 卡片</button>
@@ -1030,9 +1021,12 @@
         <div class="tab-content" id="tab-calculator">
             <div class="calc-container">
                 <div class="calc-panel">
-                    <div class="calc-title">🧮 南京购房与贷款参数</div>
+                    <div class="calc-title" style="justify-content:space-between;">
+                        <span>🧮 南京购房与贷款参数</span>
+                        <button type="button" class="btn btn-xs" onclick="resetCalculatorLocal()" title="清空本机保存的个人资金数">🧹 清空本机输入</button>
+                    </div>
                     <p style="font-size:12px;color:var(--text-muted);line-height:1.55;margin:-4px 0 14px;">
-                        按南京现行政策（LPR 3.50%）：首/二套组合贷最低首付 15%（纯公积金 20%，且公积金部分 ≤ 总价 80%）；契税按套数与 140㎡ 划档；2026 年起不满 2 年二手房增值税为 3%。
+                        🔒 个人首付、公积金与月供上限仅保存在<strong>当前浏览器本地</strong>，不会上传服务器。按南京现行政策：首/二套组合贷最低首付 15%（纯公积金 20% 且 ≤ 总价 80%）；契税按套数与 140㎡ 划档。
                     </p>
                     <div class="form-grid-2">
                         <div class="form-group">
@@ -1063,7 +1057,7 @@
                     <div class="form-grid-2">
                         <div class="form-group">
                             <label>首付金额（万元）</label>
-                            <input type="number" id="calcDown" value="65" step="0.5" oninput="syncBudgets('calcDown')">
+                            <input type="number" id="calcDown" value="30" step="0.5" oninput="onCalcSettingChange()">
                         </div>
                         <div class="form-group">
                             <label>贷款年限</label>
@@ -1080,7 +1074,7 @@
                     <div class="form-grid-2">
                         <div class="form-group">
                             <label>公积金申请（万元）</label>
-                            <input type="number" id="calcGjj" value="100" step="1" oninput="syncBudgets('calcGjj')">
+                            <input type="number" id="calcGjj" value="80" step="1" oninput="onCalcSettingChange()">
                         </div>
                         <div class="form-group">
                             <label>公积金政策上限口径</label>
@@ -1134,9 +1128,15 @@
                         </label>
                     </div>
 
-                    <div class="form-group">
-                        <label>房票 / 购房补贴抵扣（万元，可选）</label>
-                        <input type="number" id="calcSubsidy" value="0" min="0" step="0.5" oninput="onCalcSettingChange()">
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>月供心理上限（元/月，可选）</label>
+                            <input type="number" id="calcMaxMonthly" value="" min="0" step="500" placeholder="仅本机参考，如 7500" oninput="onCalcSettingChange()">
+                        </div>
+                        <div class="form-group">
+                            <label>房票 / 购房补贴抵扣（万元，可选）</label>
+                            <input type="number" id="calcSubsidy" value="0" min="0" step="0.5" oninput="onCalcSettingChange()">
+                        </div>
                     </div>
 
                     <details class="calc-box">
@@ -1179,11 +1179,15 @@
                 <input type="text" id="inputName" placeholder="如：万科翡翠公园 (91㎡)" oninput="syncPoiQueryFromName()">
             </div>
             <div class="form-group">
-                <label>搜索定位 / 地图选点（按小区或地标搜坐标，不改上方标题）</label>
+                <label>搜索定位 / 地图选点（选完小区自动填片区与最近地铁）</label>
                 <div class="search-row">
-                    <input type="text" id="poiSearchInput" placeholder="输入小区名/地标搜索坐标，如：万科翡翠公园" onkeydown="if(event.key==='Enter'){event.preventDefault();searchPropertyPoi();}">
-                    <button type="button" class="btn btn-sm" onclick="searchPropertyPoi()">🔍 搜索定位</button>
+                    <input type="text" id="poiSearchInput" placeholder="输入小区名/地标搜索，如：万科翡翠公园" onkeydown="if(event.key==='Enter'){event.preventDefault();searchPropertyPoi();}">
+                    <button type="button" class="btn btn-sm" onclick="searchPropertyPoi()">🔍 定位</button>
                     <button type="button" class="btn btn-sm" onclick="togglePickerMap()">🗺️ 点选</button>
+                </div>
+                <div class="loc-preview-pill">
+                    <span id="modalLocPreview">📍 未定位（搜索或点选后自动识别片区与地铁）</span>
+                    <span id="coordBadge" style="font-size:11px;color:var(--text-muted);flex-shrink:0;">未定位</span>
                 </div>
                 <div class="search-results" id="poiSearchResults"></div>
                 <div class="picker-map-wrap" id="pickerMapWrap">
@@ -1196,76 +1200,82 @@
 
             <div class="form-grid-2">
                 <div class="form-group">
-                    <label>所在行政区</label>
-                    <input type="text" id="inputDistrict" placeholder="如：江宁区">
-                </div>
-                <div class="form-group">
-                    <label>所属片区 / 板块</label>
-                    <input type="text" id="inputPlate" list="nanjingPlatesDatalist" placeholder="如：九龙湖">
-                    <datalist id="nanjingPlatesDatalist"></datalist>
-                </div>
-            </div>
-            <div class="form-group">
-                <label style="display:flex;justify-content:space-between;align-items:center;">
-                    <span>详细地址与坐标</span>
-                    <span id="coordBadge" style="font-weight:400;color:var(--text-muted);font-size:11px;">未定位</span>
-                </label>
-                <div class="search-row">
-                    <input type="text" id="inputAddress" placeholder="定位后自动填充，可手动补充">
-                    <button type="button" class="btn btn-xs" onclick="clearPropertyCoords()">清除坐标</button>
-                </div>
-                <input type="hidden" id="inputLng">
-                <input type="hidden" id="inputLat">
-            </div>
-
-            <div class="form-grid-2">
-                <div class="form-group">
-                    <label>总价（万元）*</label>
+                    <label>挂牌总价（万元）*</label>
                     <input type="number" id="inputPrice" step="0.1" placeholder="如：220">
                 </div>
+                <div class="form-group">
+                    <label>成交价（万元，选填）</label>
+                    <input type="number" id="inputDealPrice" step="0.1" placeholder="谈下价/参考成交价">
+                </div>
+            </div>
+            <div class="form-grid-2">
                 <div class="form-group">
                     <label>面积（㎡）</label>
                     <input type="number" id="inputArea" step="0.01" placeholder="如：91.11">
                 </div>
-            </div>
-            <div class="form-grid-2">
                 <div class="form-group">
                     <label>户型</label>
                     <input type="text" id="inputLayout" placeholder="如：3室2厅">
                 </div>
+            </div>
+            <div class="form-grid-2">
                 <div class="form-group">
                     <label>楼层</label>
                     <input type="text" id="inputFloor" placeholder="如：中层 15/33">
                 </div>
-            </div>
-            <div class="form-grid-2">
                 <div class="form-group">
                     <label>建造年份</label>
                     <input type="number" id="inputYearBuilt" placeholder="如：2017">
                 </div>
+            </div>
+            <div class="form-group">
+                <label>标签（逗号分隔，选填）</label>
+                <input type="text" id="inputTags" placeholder="如：满五唯一,近地铁,边户">
+            </div>
+            <div class="form-group">
+                <label>看房备注</label>
+                <textarea id="inputNotes" rows="2" placeholder="采光、噪音、房东诚意度、同户型成交情况等"></textarea>
+            </div>
+
+            <details class="calc-box" id="modalExtraDetails">
+                <summary>⚙️ 位置、地铁与房源类型微调（定位后已自动填好，一般不用改）</summary>
+                <div class="form-grid-2" style="margin-top:10px;">
+                    <div class="form-group">
+                        <label>所在行政区</label>
+                        <input type="text" id="inputDistrict" placeholder="如：江宁区" oninput="updateModalLocationPreview()">
+                    </div>
+                    <div class="form-group">
+                        <label>所属片区 / 板块</label>
+                        <input type="text" id="inputPlate" list="nanjingPlatesDatalist" placeholder="如：九龙湖" oninput="updateModalLocationPreview()">
+                        <datalist id="nanjingPlatesDatalist"></datalist>
+                    </div>
+                </div>
                 <div class="form-group">
-                    <label>房源类型</label>
-                    <select id="inputPropertyType">
-                        <option value="二手房" selected>二手房</option>
-                        <option value="新房">新房</option>
-                    </select>
+                    <label>详细地址与坐标</label>
+                    <div class="search-row">
+                        <input type="text" id="inputAddress" placeholder="定位后自动填充，可手动补充">
+                        <button type="button" class="btn btn-xs" onclick="clearPropertyCoords()">清除坐标</button>
+                    </div>
+                    <input type="hidden" id="inputLng">
+                    <input type="hidden" id="inputLat">
                 </div>
-            </div>
-            <div class="form-group">
-                <label>最近地铁站</label>
-                <div class="search-row">
-                    <input type="text" id="inputMetro" placeholder="定位后自动测算，也可手填">
-                    <button type="button" class="btn btn-xs" onclick="autoFillNearestMetro(true)">🚇 自动算</button>
+                <div class="form-grid-2">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>最近地铁站</label>
+                        <div class="search-row">
+                            <input type="text" id="inputMetro" placeholder="定位后自动测算" oninput="updateModalLocationPreview()">
+                            <button type="button" class="btn btn-xs" onclick="autoFillNearestMetro(true)">🚇 自动算</button>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>房源类型</label>
+                        <select id="inputPropertyType">
+                            <option value="二手房" selected>二手房</option>
+                            <option value="新房">新房</option>
+                        </select>
+                    </div>
                 </div>
-            </div>
-            <div class="form-group">
-                <label>标签（逗号分隔）</label>
-                <input type="text" id="inputTags" placeholder="如：满五唯一,近地铁,精装,有地暖">
-            </div>
-            <div class="form-group">
-                <label>备注</label>
-                <textarea id="inputNotes" rows="2" placeholder="中介评价、自己的初始印象等"></textarea>
-            </div>
+            </details>
             <input type="hidden" id="editIndex" value="-1">
             <div class="modal-actions">
                 <button class="btn" onclick="closeAddModal()">取消</button>
@@ -1380,7 +1390,6 @@
 
         let propertyViewMode = localStorage.getItem('propertyViewMode') || 'cards';
         let filterFavOnly = false;
-        let filterBudgetOnly = false;
         let pkSelectedIds = JSON.parse(localStorage.getItem('pkSelectedIds') || '[]');
         let poiSearchManuallyEdited = false;
         const noteTimers = {};
@@ -1427,8 +1436,23 @@
         }
 
         // ===== Helpers =====
+        function hasDealPrice(p) {
+            return Number.isFinite(Number(p?.dealPrice)) && Number(p.dealPrice) > 0;
+        }
+        function effectivePrice(p) {
+            return hasDealPrice(p) ? Number(p.dealPrice) : Number(p?.price || 0);
+        }
         function unitPrice(p) {
+            const ep = effectivePrice(p);
+            return p.area > 0 ? Math.round((ep * 10000) / p.area) : 0;
+        }
+        function listingUnitPrice(p) {
             return p.area > 0 ? Math.round((p.price * 10000) / p.area) : 0;
+        }
+        function formatPriceShort(num) {
+            const n = Number(num);
+            if (!Number.isFinite(n)) return '—';
+            return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10);
         }
         function houseAge(p) {
             return p.yearBuilt ? new Date().getFullYear() - p.yearBuilt : null;
@@ -1445,16 +1469,6 @@
             return (Math.round(rate * 10000) / 100) + '%';
         }
 
-        function getMaxMonthlyBudget() {
-            const input = document.getElementById('kpiMaxMonthly');
-            if (input) {
-                const v = parseFloat(input.value);
-                return Number.isFinite(v) && v >= 0 ? v : 7500;
-            }
-            const ls = parseFloat(localStorage.getItem('budgetMaxMonthly'));
-            return Number.isFinite(ls) && ls >= 0 ? ls : 7500;
-        }
-
         function readCalculatorConfig() {
             const houseOrder = document.getElementById('calcHouseOrder')?.value || 'first';
             const deal = document.getElementById('calcDeal')?.value || '二手房';
@@ -1462,8 +1476,8 @@
             const [borrowerType, boostType] = capMode.split(':');
             const capInfo = getGjjPolicyCap({ borrowerType, boostType, dealType: deal });
 
-            const downPayment = readNumber('calcDown', 65);
-            const gjjAsk = readNumber('calcGjj', capInfo.capWan);
+            const downPayment = readNumber('calcDown', 30);
+            const gjjAsk = readNumber('calcGjj', 80);
             const gjjRate = readNumber('calcGjjRate', getGjjPolicyRate(houseOrder, 30));
             const bizRate = readNumber('calcBizRate', POLICY.bizRateDefault);
             const years = parseInt(document.getElementById('calcYears')?.value, 10) || 30;
@@ -1472,6 +1486,9 @@
             const buyerPaysSellerTax = Boolean(document.getElementById('calcBuyerPaysSellerTax')?.checked);
             const agentFeeRate = Math.max(0, readNumber('calcAgentRate', 1.2)) / 100;
             const subsidyWan = Math.max(0, readNumber('calcSubsidy', 0));
+            const maxMonthlyRaw = document.getElementById('calcMaxMonthly')?.value;
+            const maxMonthlyParsed = parseFloat(maxMonthlyRaw);
+            const maxMonthlyYuan = Number.isFinite(maxMonthlyParsed) && maxMonthlyParsed > 0 ? maxMonthlyParsed : null;
             const base1 = readNumber('calcBase1', 0);
             const base2 = readNumber('calcBase2', 0);
             const abilityCapWan = calcGjjAbilityQuota({ base1, base2, years });
@@ -1480,47 +1497,8 @@
                 houseOrder, deal, borrowerType, boostType, capInfo,
                 downPayment, gjjAsk, gjjRate, bizRate, years, method,
                 holdingStatus, buyerPaysSellerTax, agentFeeRate, subsidyWan,
-                base1, base2, abilityCapWan
+                maxMonthlyYuan, base1, base2, abilityCapWan
             };
-        }
-
-        function evalPropertyFinance(p, cfg = readCalculatorConfig(), maxMonthly = getMaxMonthlyBudget()) {
-            const propDeal = p.propertyType === '新房' ? '新房' : '二手房';
-            const propCap = getGjjPolicyCap({
-                borrowerType: cfg.borrowerType,
-                boostType: cfg.boostType,
-                dealType: propDeal
-            });
-            const loan = splitLoan({
-                price: p.price,
-                down: cfg.downPayment,
-                gjjInput: cfg.gjjAsk,
-                gjjCapWan: propCap.capWan,
-                abilityCapWan: cfg.abilityCapWan
-            });
-            const sched = calcLoanSchedule({
-                gjjLoan: loan.gjjActual,
-                bizLoan: loan.bizLoan,
-                gjjRate: cfg.gjjRate,
-                bizRate: cfg.bizRate,
-                years: cfg.years,
-                method: cfg.method
-            });
-            const tax = calcTaxesAndCash({
-                price: p.price,
-                down: cfg.downPayment,
-                area: p.area || 0,
-                deal: propDeal,
-                houseOrder: cfg.houseOrder,
-                holdingStatus: cfg.holdingStatus,
-                buyerPaysSellerTax: cfg.buyerPaysSellerTax,
-                agentFeeRate: cfg.agentFeeRate,
-                subsidyWan: cfg.subsidyWan
-            });
-            const monthly = Math.round(sched.totalMonthly);
-            const monthlyDiff = monthly - maxMonthly;
-            const withinBudget = !loan.downTooLow && monthly <= maxMonthly;
-            return { loan, sched, tax, monthly, monthlyDiff, withinBudget };
         }
 
         function getDistanceToAnchor(prop, anchor) {
@@ -1549,78 +1527,6 @@
             return `直线 ${metric.straightKm.toFixed(1)}km`;
         }
 
-        // ===== Top Budget Boundary Bar =====
-        function renderBudgetBar() {
-            const bar = document.getElementById('budgetBar');
-            const downVal = localStorage.getItem('budgetDown') || '65';
-            const gjjVal = localStorage.getItem('budgetGjj') || '100';
-            const maxMonthlyVal = localStorage.getItem('budgetMaxMonthly') || '7500';
-
-            if (!window.budgetInitialized) {
-                const cDown = document.getElementById('calcDown');
-                const cGjj = document.getElementById('calcGjj');
-                if (cDown) cDown.value = downVal;
-                if (cGjj) cGjj.value = gjjVal;
-                window.budgetInitialized = true;
-            }
-
-            const cfg = readCalculatorConfig();
-            const maxMonthlyNum = parseFloat(maxMonthlyVal) || 7500;
-            const afford = calcMaxAffordablePrice({
-                down: cfg.downPayment,
-                gjjInput: cfg.gjjAsk,
-                gjjCapWan: cfg.capInfo.capWan,
-                abilityCapWan: cfg.abilityCapWan,
-                maxMonthlyYuan: maxMonthlyNum,
-                gjjRate: cfg.gjjRate,
-                bizRate: cfg.bizRate,
-                years: cfg.years
-            });
-
-            const withinCount = properties.filter((p) => evalPropertyFinance(p, cfg, maxMonthlyNum).withinBudget).length;
-            const locatedCount = properties.filter((p) => Number.isFinite(p.lng) && Number.isFinite(p.lat)).length;
-
-            bar.innerHTML = `
-                <div class="budget-card">
-                    <div class="budget-label"><span>首付预算</span><span>可改</span></div>
-                    <div class="budget-value sage">
-                        <input type="number" class="budget-inline-input" id="kpiDown" value="${escapeHtml(downVal)}" onchange="syncBudgets('down')">
-                        <span style="font-size:13px;font-weight:500;color:var(--text-muted)">万</span>
-                    </div>
-                    <div class="budget-sub">不含契税与中介费（另备约 2~5 万）</div>
-                </div>
-                <div class="budget-card">
-                    <div class="budget-label"><span>公积金申请</span><span>上限 ${cfg.capInfo.capWan}万</span></div>
-                    <div class="budget-value slate">
-                        <input type="number" class="budget-inline-input" id="kpiGjj" value="${escapeHtml(gjjVal)}" onchange="syncBudgets('gjj')">
-                        <span style="font-size:13px;font-weight:500;color:var(--text-muted)">万</span>
-                    </div>
-                    <div class="budget-sub">南京${cfg.houseOrder === 'first' ? '首套' : '二套'}利率 ${cfg.gjjRate}%</div>
-                </div>
-                <div class="budget-card">
-                    <div class="budget-label"><span>月供承受上限</span><span>可改</span></div>
-                    <div class="budget-value terracotta">
-                        <input type="number" class="budget-inline-input" id="kpiMaxMonthly" value="${escapeHtml(maxMonthlyVal)}" step="500" onchange="onMaxMonthlyChange()">
-                        <span style="font-size:13px;font-weight:500;color:var(--text-muted)">元/月</span>
-                    </div>
-                    <div class="budget-sub">超出此线在房源页标红提醒</div>
-                </div>
-                <div class="budget-card highlight">
-                    <div class="budget-label"><span>购买力参考</span><span>已定位 ${locatedCount}/${properties.length}</span></div>
-                    <div class="budget-value sage">≤ ${afford.maxPriceWan}<span style="font-size:13px;font-weight:500;color:var(--text-muted)">万</span></div>
-                    <div class="budget-sub">当前 <strong>${withinCount} / ${properties.length}</strong> 套在预算内（${afford.limitedBy === 'down' ? '受首付比例约束' : '受月供上限约束'}）</div>
-                </div>
-            `;
-        }
-
-        function onMaxMonthlyChange() {
-            const val = document.getElementById('kpiMaxMonthly').value;
-            localStorage.setItem('budgetMaxMonthly', val);
-            renderBudgetBar();
-            renderProperties();
-            renderCompare();
-        }
-
         // ===== Properties Toolbar, Cards & Compact List =====
         function setPropertyView(mode) {
             propertyViewMode = mode;
@@ -1632,7 +1538,6 @@
 
         function toggleQuickFilter(type) {
             if (type === 'fav') filterFavOnly = !filterFavOnly;
-            if (type === 'budget') filterBudgetOnly = !filterBudgetOnly;
             renderProperties();
         }
 
@@ -1658,9 +1563,8 @@
                 const locatedAnchors = anchors.filter((a) => Number.isFinite(a.lng) && Number.isFinite(a.lat));
                 let html = `
                     <option value="default">排序：默认</option>
-                    <option value="price-asc">总价 ↑</option>
-                    <option value="price-desc">总价 ↓</option>
-                    <option value="monthly-asc">月供 ↑</option>
+                    <option value="price-asc">价格 ↑</option>
+                    <option value="price-desc">价格 ↓</option>
                     <option value="unit-asc">单价 ↑</option>
                     <option value="unit-desc">单价 ↓</option>
                     <option value="area-desc">面积 ↓</option>
@@ -1705,21 +1609,14 @@
             document.getElementById('viewCardsBtn').classList.toggle('active', propertyViewMode === 'cards');
             document.getElementById('viewListBtn').classList.toggle('active', propertyViewMode === 'list');
 
-            const cfg = readCalculatorConfig();
-            const maxMonthly = getMaxMonthlyBudget();
             const favCount = properties.filter((p) => p.favorite).length;
-            const withinCount = properties.filter((p) => evalPropertyFinance(p, cfg, maxMonthly).withinBudget).length;
-
             const favBtn = document.getElementById('filterFavBtn');
-            const budBtn = document.getElementById('filterBudgetBtn');
-            favBtn.textContent = `⭐ 只看收藏 (${favCount})`;
+            favBtn.textContent = `⭐ 收藏 (${favCount})`;
             favBtn.classList.toggle('active-pill', filterFavOnly);
-            budBtn.textContent = `✅ 预算内 (${withinCount})`;
-            budBtn.classList.toggle('active-pill', filterBudgetOnly);
 
             const container = document.getElementById('propertyContainer');
             if (properties.length === 0) {
-                container.innerHTML = `<div class="empty-state">还没有房源，点击右上角「添加房源」开始记录吧。</div>`;
+                container.innerHTML = `<div class="empty-state">还没有房源，点击右上角「＋ 添加房源」开始记录吧。</div>`;
                 return;
             }
 
@@ -1728,11 +1625,7 @@
             const sortVal = document.getElementById('sortSelect')?.value || 'default';
             const locatedAnchors = anchors.filter((a) => Number.isFinite(a.lng) && Number.isFinite(a.lat));
 
-            let items = properties.map((p, i) => ({
-                p,
-                i,
-                fin: evalPropertyFinance(p, cfg, maxMonthly)
-            }));
+            let items = properties.map((p, i) => ({ p, i }));
 
             if (q) {
                 items = items.filter(({ p }) => {
@@ -1746,11 +1639,9 @@
                 items = items.filter(({ p }) => [p.district, p.plate].filter(Boolean).join(' · ') === plateFilter);
             }
             if (filterFavOnly) items = items.filter(({ p }) => p.favorite);
-            if (filterBudgetOnly) items = items.filter(({ fin }) => fin.withinBudget);
 
-            if (sortVal === 'price-asc') items.sort((a, b) => a.p.price - b.p.price);
-            else if (sortVal === 'price-desc') items.sort((a, b) => b.p.price - a.p.price);
-            else if (sortVal === 'monthly-asc') items.sort((a, b) => a.fin.monthly - b.fin.monthly);
+            if (sortVal === 'price-asc') items.sort((a, b) => effectivePrice(a.p) - effectivePrice(b.p));
+            else if (sortVal === 'price-desc') items.sort((a, b) => effectivePrice(b.p) - effectivePrice(a.p));
             else if (sortVal === 'unit-asc') items.sort((a, b) => unitPrice(a.p) - unitPrice(b.p));
             else if (sortVal === 'unit-desc') items.sort((a, b) => unitPrice(b.p) - unitPrice(a.p));
             else if (sortVal === 'area-desc') items.sort((a, b) => b.p.area - a.p.area);
@@ -1773,9 +1664,9 @@
             }
 
             if (propertyViewMode === 'list') {
-                const prices = items.map((x) => x.p.price);
+                const effPrices = items.map((x) => effectivePrice(x.p));
                 const ups = items.map((x) => unitPrice(x.p));
-                const minP = Math.min(...prices), minU = Math.min(...ups);
+                const minP = Math.min(...effPrices), minU = Math.min(...ups);
 
                 container.innerHTML = `
                     <div class="list-table-wrap">
@@ -1785,27 +1676,21 @@
                                     <th>PK</th>
                                     <th>小区 / 地铁</th>
                                     <th>片区</th>
-                                    <th>总价 / 单价</th>
+                                    <th>挂牌 / 成交价</th>
                                     <th>面积 / 户型 / 楼层</th>
-                                    <th>${cfg.method === '2' ? '首月月供' : '预估月供'}</th>
-                                    <th>上车总现金</th>
-                                    <th>预算</th>
                                     ${locatedAnchors.map((a) => `<th>${escapeHtml(a.icon)} ${escapeHtml(a.name)}</th>`).join('')}
                                     <th>操作</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                ${items.map(({ p, i, fin }) => {
+                                ${items.map(({ p, i }) => {
+                                    const ep = effectivePrice(p);
                                     const up = unitPrice(p);
+                                    const deal = hasDealPrice(p);
                                     const age = houseAge(p);
                                     const hasCoords = Number.isFinite(p.lng) && Number.isFinite(p.lat);
                                     const plateText = [p.district?.replace(/区$/, ''), p.plate].filter(Boolean).join('·');
                                     const isPk = pkSelectedIds.includes(p.id);
-                                    const budgetPill = fin.loan.downTooLow
-                                        ? `<span class="pill brick">首付不足</span>`
-                                        : fin.withinBudget
-                                            ? `<span class="pill sage">预算内</span>`
-                                            : `<span class="pill brick">+${formatMoney(fin.monthlyDiff)}元</span>`;
                                     return `<tr>
                                         <td><button class="icon-btn pk ${isPk ? 'active' : ''}" onclick="togglePkProperty(${p.id})" title="加入横排PK">${isPk ? '✓' : 'PK'}</button></td>
                                         <td>
@@ -1816,19 +1701,13 @@
                                             ? `<span class="pill sage">${escapeHtml(plateText)}</span>`
                                             : `<span class="pill amber" onclick="editProperty(${i}, true)">待定位</span>`}</td>
                                         <td>
-                                            <span class="${p.price === minP ? 'best' : ''}" style="font-weight:700;">${p.price}万</span>
-                                            <div class="${up === minU ? 'best' : ''}" style="font-size:11px;color:var(--text-muted);">${formatMoney(up)}/㎡</div>
+                                            <span class="${ep === minP ? 'best' : ''}" style="font-weight:700;">${deal ? `成交 ${formatPriceShort(p.dealPrice)}万` : `挂牌 ${formatPriceShort(p.price)}万`}</span>
+                                            <div class="${up === minU ? 'best' : ''}" style="font-size:11px;color:var(--text-muted);">${deal ? `挂牌 ${formatPriceShort(p.price)}万 · ` : ''}${formatMoney(up)}/㎡</div>
                                         </td>
                                         <td>
                                             <div>${p.area}㎡ · ${escapeHtml(p.layout || '—')}</div>
                                             <div style="font-size:11px;color:var(--text-muted);">${[p.yearBuilt ? `${p.yearBuilt}年(房龄${age}年)` : '年份未填', p.floor].filter(Boolean).map(escapeHtml).join(' · ')}</div>
                                         </td>
-                                        <td>
-                                            <strong>${formatMoney(fin.monthly)}</strong>元
-                                            <div style="font-size:11px;color:var(--text-muted);">公${fin.loan.gjjActual.toFixed(0)}+商${fin.loan.bizLoan.toFixed(0)}万</div>
-                                        </td>
-                                        <td><strong>${fin.tax.totalUpfrontCash.toFixed(1)}万</strong></td>
-                                        <td>${budgetPill}</td>
                                         ${locatedAnchors.map((a) => {
                                             const m = hasCoords ? getDistanceToAnchor(p, a) : null;
                                             return `<td style="font-size:11.5px;color:var(--text-secondary);">${m ? escapeHtml(formatDistanceBrief(m)) : '—'}</td>`;
@@ -1836,7 +1715,7 @@
                                         <td>
                                             <div style="display:flex;gap:4px;">
                                                 <button class="icon-btn" onclick="${(p.photos && p.photos.length) ? `openPhotoLightbox(${p.id}, 0)` : `triggerPhotoUpload(${p.id})`}" title="${(p.photos && p.photos.length) ? `查看实拍(${p.photos.length}张)` : '上传实拍照片'}">${(p.photos && p.photos.length) ? `📷${p.photos.length}` : '📷'}</button>
-                                                <button class="icon-btn" onclick="calcProperty(${i})" title="算月供">🧮</button>
+                                                <button class="icon-btn" onclick="calcProperty(${i})" title="带入月供计算">🧮</button>
                                                 <button class="icon-btn fav ${p.favorite ? 'active' : ''}" onclick="toggleFav(${i})" title="收藏">${p.favorite ? '⭐' : '☆'}</button>
                                                 <button class="icon-btn" onclick="editProperty(${i})" title="编辑">✏️</button>
                                                 <button class="icon-btn del" onclick="deleteProperty(${i})" title="删除">🗑</button>
@@ -1852,17 +1731,15 @@
             }
 
             // Cards View
-            container.innerHTML = `<div class="property-grid">${items.map(({ p, i, fin }) => {
+            container.innerHTML = `<div class="property-grid">${items.map(({ p, i }) => {
                 const age = houseAge(p);
+                const deal = hasDealPrice(p);
+                const ep = effectivePrice(p);
                 const up = unitPrice(p);
+                const diff = deal && p.price > p.dealPrice ? formatPriceShort(p.price - p.dealPrice) : null;
                 const hasCoords = Number.isFinite(p.lng) && Number.isFinite(p.lat);
                 const plateLabel = [p.district, p.plate].filter(Boolean).join(' · ');
                 const isPk = pkSelectedIds.includes(p.id);
-                const budgetBadge = fin.loan.downTooLow
-                    ? `<span class="pill brick">⚠️ 首付低于${Math.round(fin.loan.minDownRatio * 100)}%</span>`
-                    : fin.withinBudget
-                        ? `<span class="pill sage">✅ 预算内</span>`
-                        : `<span class="pill brick">⚠️ 超月供 +${formatMoney(fin.monthlyDiff)}元</span>`;
 
                 const commuteChips = hasCoords && locatedAnchors.length
                     ? locatedAnchors.map((a) => {
@@ -1877,11 +1754,10 @@
                         <div class="card-title-wrap">
                             <div class="card-name">${escapeHtml(p.name)}</div>
                             <div class="card-badges">
-                                ${budgetBadge}
                                 ${plateLabel
                                     ? `<span class="pill sage">📍 ${escapeHtml(plateLabel)}</span>`
                                     : `<span class="pill amber" onclick="editProperty(${i}, true)">📍 待定位</span>`}
-                                ${age !== null ? `<span class="pill">${p.yearBuilt}年 · 房龄${age}年</span>` : ''}
+                                ${deal ? '<span class="pill sage">🤝 已记成交价</span>' : ''}
                                 ${p.propertyType === '新房' ? '<span class="pill slate">新房</span>' : ''}
                                 ${(p.tags || []).slice(0, 4).map((t) => `<span class="pill">${escapeHtml(t)}</span>`).join('')}
                             </div>
@@ -1897,24 +1773,19 @@
 
                     <div class="metrics-strip">
                         <div class="metric-cell">
-                            <div class="metric-label">总价</div>
-                            <div class="metric-val price">${p.price}<span style="font-size:11px;font-weight:500;">万</span></div>
-                            <div class="metric-sub">${formatMoney(up)}/㎡</div>
+                            <div class="metric-label">${deal ? '成交参考价' : '挂牌总价'}</div>
+                            <div class="metric-val price">${formatPriceShort(ep)}<span style="font-size:11px;font-weight:500;">万</span></div>
+                            <div class="metric-sub">${formatMoney(up)}/㎡${deal ? ` · 挂牌${formatPriceShort(p.price)}万${diff ? `(-${diff})` : ''}` : ''}</div>
                         </div>
                         <div class="metric-cell">
-                            <div class="metric-label">${cfg.method === '2' ? '首月月供' : '预估月供'}</div>
-                            <div class="metric-val monthly">${formatMoney(fin.monthly)}<span style="font-size:11px;font-weight:500;">元</span></div>
-                            <div class="metric-sub">公${fin.loan.gjjActual.toFixed(0)}+商${fin.loan.bizLoan.toFixed(0)}万</div>
-                        </div>
-                        <div class="metric-cell">
-                            <div class="metric-label">上车总现金</div>
-                            <div class="metric-val">${fin.tax.totalUpfrontCash.toFixed(1)}<span style="font-size:11px;font-weight:500;">万</span></div>
-                            <div class="metric-sub">含税佣 ${fin.tax.totalBuyerExtra.toFixed(1)}万</div>
-                        </div>
-                        <div class="metric-cell">
-                            <div class="metric-label">面积 / 户型 / 楼层</div>
+                            <div class="metric-label">面积 / 户型</div>
                             <div class="metric-val">${p.area}<span style="font-size:11px;font-weight:500;">㎡</span></div>
-                            <div class="metric-sub">${escapeHtml([p.layout, p.floor].filter(Boolean).join(' · ') || '—')}</div>
+                            <div class="metric-sub">${escapeHtml(p.layout || '户型待填')}</div>
+                        </div>
+                        <div class="metric-cell">
+                            <div class="metric-label">楼层 / 年份</div>
+                            <div class="metric-val" style="font-size:13.5px;">${escapeHtml(p.floor || '楼层待填')}</div>
+                            <div class="metric-sub">${age !== null ? `${p.yearBuilt}年 · 房龄${age}年` : '年份待填'}</div>
                         </div>
                     </div>
 
@@ -2194,12 +2065,13 @@
         function calcProperty(idx) {
             const p = properties[idx];
             if (!p) return;
-            document.getElementById('calcPrice').value = p.price;
+            const ep = effectivePrice(p);
+            document.getElementById('calcPrice').value = ep;
             document.getElementById('calcArea').value = p.area || 90;
             document.getElementById('calcDeal').value = p.propertyType === '新房' ? '新房' : '二手房';
             onDealChange();
             switchTab('calculator');
-            showToast(`已带入「${p.name}」参数`);
+            showToast(`已带入「${p.name}」${hasDealPrice(p) ? `成交价 ${ep}万` : `挂牌价 ${ep}万`}`);
         }
 
         // ===== Side-by-Side PK Matrix =====
@@ -2236,29 +2108,24 @@
                 ${usingManual ? `<button class="btn btn-xs" onclick="pkSelectedIds=[];localStorage.setItem('pkSelectedIds','[]');renderProperties();renderCompare();">重置默认</button>` : ''}
             `;
 
-            const cfg = readCalculatorConfig();
-            const maxMonthly = getMaxMonthlyBudget();
             const locatedAnchors = anchors.filter((a) => Number.isFinite(a.lng) && Number.isFinite(a.lat));
             const evals = pkList.map((p) => ({
                 p,
+                ep: effectivePrice(p),
                 up: unitPrice(p),
-                age: houseAge(p),
-                fin: evalPropertyFinance(p, cfg, maxMonthly)
+                age: houseAge(p)
             }));
 
-            const minPrice = Math.min(...evals.map((e) => e.p.price));
+            const minListPrice = Math.min(...evals.map((e) => e.p.price));
+            const dealVals = evals.filter((e) => hasDealPrice(e.p)).map((e) => e.p.dealPrice);
+            const minDealPrice = dealVals.length ? Math.min(...dealVals) : null;
             const minUp = Math.min(...evals.map((e) => e.up));
-            const minMonthly = Math.min(...evals.map((e) => e.fin.monthly));
-            const minCash = Math.min(...evals.map((e) => e.fin.tax.totalUpfrontCash));
             const maxArea = Math.max(...evals.map((e) => e.p.area || 0));
 
             const rows = [
-                { label: '挂牌总价', render: (e) => `<strong style="font-size:15px;color:var(--terracotta)">${e.p.price} 万</strong>`, isBest: (e) => e.p.price === minPrice },
-                { label: '折合单价', render: (e) => `${formatMoney(e.up)} 元/㎡`, isBest: (e) => e.up === minUp },
-                { label: cfg.method === '2' ? '首月月供' : '预估月供', render: (e) => `<strong>${formatMoney(e.fin.monthly)} 元/月</strong>`, isBest: (e) => e.fin.monthly === minMonthly },
-                { label: '上车总现金', render: (e) => `<strong>${e.fin.tax.totalUpfrontCash.toFixed(1)} 万</strong> <span style="font-size:11px;color:var(--text-muted)">(税佣${e.fin.tax.totalBuyerExtra.toFixed(1)}万)</span>`, isBest: (e) => e.fin.tax.totalUpfrontCash === minCash },
-                { label: '预算判定', render: (e) => e.fin.withinBudget ? '<span class="pill sage">✅ 预算内</span>' : `<span class="pill brick">⚠️ 超出 ${formatMoney(e.fin.monthlyDiff)}元</span>` },
-                { label: '贷款拆分', render: (e) => `${e.fin.loan.totalLoan.toFixed(1)}万（公${e.fin.loan.gjjActual.toFixed(0)} + 商${e.fin.loan.bizLoan.toFixed(0)}）` },
+                { label: '挂牌总价', render: (e) => `<strong>${formatPriceShort(e.p.price)} 万</strong>`, isBest: (e) => e.p.price === minListPrice },
+                { label: '成交参考价', render: (e) => hasDealPrice(e.p) ? `<strong style="font-size:15px;color:var(--terracotta)">${formatPriceShort(e.p.dealPrice)} 万</strong>` : '<span style="color:var(--text-muted)">—</span>', isBest: (e) => minDealPrice !== null && hasDealPrice(e.p) && e.p.dealPrice === minDealPrice },
+                { label: '折合单价', render: (e) => `${formatMoney(e.up)} 元/㎡${hasDealPrice(e.p) ? ' <span style="font-size:10.5px;color:var(--text-muted)">(按成交)</span>' : ''}`, isBest: (e) => e.up === minUp },
                 { label: '面积 / 户型', render: (e) => `${e.p.area} ㎡ · ${escapeHtml(e.p.layout || '—')}`, isBest: (e) => e.p.area === maxArea },
                 { label: '所属片区', render: (e) => escapeHtml([e.p.district, e.p.plate].filter(Boolean).join(' · ') || '待定位') },
                 { label: '年份 / 房龄', render: (e) => e.p.yearBuilt ? `${e.p.yearBuilt}年（${e.age}年）` : '—' },
@@ -2299,36 +2166,9 @@
             `;
         }
 
-        // ===== Calculator Sync & Calculate =====
-        function syncBudgets(type) {
-            if (type === 'down') {
-                const val = document.getElementById('kpiDown').value;
-                document.getElementById('calcDown').value = val;
-                localStorage.setItem('budgetDown', val);
-            } else if (type === 'gjj') {
-                const val = document.getElementById('kpiGjj').value;
-                document.getElementById('calcGjj').value = val;
-                localStorage.setItem('budgetGjj', val);
-            } else if (type === 'calcDown') {
-                const val = document.getElementById('calcDown').value;
-                if (document.getElementById('kpiDown')) document.getElementById('kpiDown').value = val;
-                localStorage.setItem('budgetDown', val);
-            } else if (type === 'calcGjj') {
-                const val = document.getElementById('calcGjj').value;
-                if (document.getElementById('kpiGjj')) document.getElementById('kpiGjj').value = val;
-                localStorage.setItem('budgetGjj', val);
-            }
-            renderBudgetBar();
-            renderProperties();
-            renderCompare();
-            calculate();
-        }
-
+        // ===== Calculator Sync & Calculate (Browser-Only Private) =====
         function syncRate(field) {
             localStorage.setItem(field, document.getElementById(field).value);
-            renderBudgetBar();
-            renderProperties();
-            renderCompare();
             calculate();
         }
 
@@ -2339,9 +2179,6 @@
             document.getElementById('calcGjjRate').value = policyGjjRate;
             localStorage.setItem('calcHouseOrder', order);
             localStorage.setItem('calcGjjRate', String(policyGjjRate));
-            renderBudgetBar();
-            renderProperties();
-            renderCompare();
             calculate();
         }
 
@@ -2352,9 +2189,6 @@
             document.getElementById('calcGjjRate').value = policyGjjRate;
             localStorage.setItem('calcYears', String(years));
             localStorage.setItem('calcGjjRate', String(policyGjjRate));
-            renderBudgetBar();
-            renderProperties();
-            renderCompare();
             calculate();
         }
 
@@ -2363,20 +2197,18 @@
             localStorage.setItem('calcDeal', deal);
             document.getElementById('secondHandTaxBox').style.display = deal === '二手房' ? 'block' : 'none';
             document.getElementById('agentRateGroup').style.opacity = deal === '二手房' ? '1' : '0.45';
-            renderBudgetBar();
-            renderProperties();
-            renderCompare();
             calculate();
         }
 
         function onMethodChange() {
             localStorage.setItem('calcMethod', document.getElementById('calcMethod').value);
-            renderProperties();
-            renderCompare();
             calculate();
         }
 
         function onCalcSettingChange() {
+            localStorage.setItem('calcDown', document.getElementById('calcDown').value);
+            localStorage.setItem('calcGjj', document.getElementById('calcGjj').value);
+            localStorage.setItem('calcMaxMonthly', document.getElementById('calcMaxMonthly').value);
             localStorage.setItem('calcGjjCapMode', document.getElementById('calcGjjCapMode').value);
             localStorage.setItem('calcHolding', document.getElementById('calcHolding').value);
             localStorage.setItem('calcBuyerPaysSellerTax', document.getElementById('calcBuyerPaysSellerTax').checked ? '1' : '0');
@@ -2384,10 +2216,19 @@
             localStorage.setItem('calcSubsidy', document.getElementById('calcSubsidy').value);
             localStorage.setItem('calcBase1', document.getElementById('calcBase1').value);
             localStorage.setItem('calcBase2', document.getElementById('calcBase2').value);
-            renderBudgetBar();
-            renderProperties();
-            renderCompare();
             calculate();
+        }
+
+        function resetCalculatorLocal() {
+            ['calcDown', 'calcGjj', 'calcMaxMonthly', 'calcSubsidy', 'calcBase1', 'calcBase2'].forEach((k) => localStorage.removeItem(k));
+            document.getElementById('calcDown').value = '30';
+            document.getElementById('calcGjj').value = '80';
+            document.getElementById('calcMaxMonthly').value = '';
+            document.getElementById('calcSubsidy').value = '0';
+            document.getElementById('calcBase1').value = '';
+            document.getElementById('calcBase2').value = '';
+            calculate();
+            showToast('🧹 已清空本机个人资金输入');
         }
 
         function applyAbilityQuota() {
@@ -2398,7 +2239,7 @@
             }
             const effective = Math.min(cfg.abilityCapWan, cfg.capInfo.capWan);
             document.getElementById('calcGjj').value = effective;
-            syncBudgets('calcGjj');
+            onCalcSettingChange();
             showToast(`已填入公积金可贷额 ${effective} 万`);
         }
 
@@ -2441,9 +2282,35 @@
             if (loan.gjjCappedBy80) warns.push(`南京公积金最高不超过总价 80%（${(price * 0.8).toFixed(1)} 万），超出部分已转商贷`);
             if (loan.gjjExceedsAbility) warns.push(`按缴存基数测算的可贷额约 ${cfg.abilityCapWan} 万，低于当前实贷 ${loan.gjjActual.toFixed(1)} 万`);
 
+            const monthlyRounded = Math.round(sched.totalMonthly);
+            let monthlyCapNote = '';
+            let affordBlock = '';
+            if (cfg.maxMonthlyYuan) {
+                const diffYuan = monthlyRounded - cfg.maxMonthlyYuan;
+                const ok = !loan.downTooLow && diffYuan <= 0;
+                monthlyCapNote = `<div style="margin-top:6px;">${ok
+                    ? `<span class="pill sage">✅ 低于本机月供上限 ${formatMoney(Math.abs(diffYuan))} 元</span>`
+                    : `<span class="pill brick">⚠️ 超出本机上限 ${formatMoney(Math.max(0, diffYuan))} 元</span>`}</div>`;
+                const afford = calcMaxAffordablePrice({
+                    down: cfg.downPayment,
+                    gjjInput: cfg.gjjAsk,
+                    gjjCapWan: cfg.capInfo.capWan,
+                    abilityCapWan: cfg.abilityCapWan,
+                    maxMonthlyYuan: cfg.maxMonthlyYuan,
+                    gjjRate: cfg.gjjRate,
+                    bizRate: cfg.bizRate,
+                    years: cfg.years
+                });
+                affordBlock = `<div class="result-item" style="grid-column: span 2;">
+                    <div class="result-label">仅本机购买力反推（按首付 ${cfg.downPayment}万 + 月供上限 ${formatMoney(cfg.maxMonthlyYuan)}元）</div>
+                    <div class="result-value" style="color:var(--sage)">理论最高总价 ≤ ${afford.maxPriceWan} 万</div>
+                    <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">当前瓶颈：${afford.limitedBy === 'down' ? '受首付最低比例约束' : '受月供承受上限约束'}</div>
+                </div>`;
+            }
+
             const monthlyHtml = cfg.method === '1'
-                ? `<div class="result-value" style="color:var(--sage);font-size:26px">${formatMoney(Math.round(sched.totalMonthly))}<span style="font-size:13px">元/月</span></div>`
-                : `<div class="result-value" style="color:var(--sage);font-size:24px">首月 ${formatMoney(Math.round(sched.totalMonthly))}<span style="font-size:13px">元</span></div><div style="font-size:11px;color:var(--text-muted);margin-top:3px;">每月递减 ${sched.monthlyDecrease.toFixed(2)} 元</div>`;
+                ? `<div class="result-value" style="color:var(--sage);font-size:26px">${formatMoney(monthlyRounded)}<span style="font-size:13px">元/月</span></div>${monthlyCapNote}`
+                : `<div class="result-value" style="color:var(--sage);font-size:24px">首月 ${formatMoney(monthlyRounded)}<span style="font-size:13px">元</span></div><div style="font-size:11px;color:var(--text-muted);margin-top:3px;">每月递减 ${sched.monthlyDecrease.toFixed(2)} 元</div>${monthlyCapNote}`;
 
             const sellerNote = cfg.deal === '二手房'
                 ? (tax.sellerTaxTotal > 0
@@ -2489,6 +2356,7 @@
                     <div class="result-label" style="color:var(--brick);">南京政策提示</div>
                     <div style="font-size:12px;color:var(--brick);line-height:1.6;">• ${warns.join('<br>• ')}</div>
                 </div>` : ''}
+                ${affordBlock}
                 <div class="result-item" style="grid-column: span 2;">
                     <div class="result-label">税费与中介费明细（按总价估算，实际契税以不含税网签价为准）</div>
                     <div class="result-value" style="font-size:16px;color:var(--terracotta)">买方合计 ≈ ${tax.totalBuyerExtra.toFixed(1)}万</div>
@@ -2640,14 +2508,15 @@
             const idx = properties.findIndex((x) => x.id === prop.id);
             const locatedAnchors = anchors.filter((a) => Number.isFinite(a.lng) && Number.isFinite(a.lat));
             const plateText = [prop.district, prop.plate].filter(Boolean).join(' · ') || '未识别片区';
-            const fin = evalPropertyFinance(prop);
-            const metaParts = [plateText, `${prop.area}㎡`, prop.floor || null, `月供 ${formatMoney(fin.monthly)}元`].filter(Boolean);
+            const deal = hasDealPrice(prop);
+            const ep = effectivePrice(prop);
+            const metaParts = [plateText, `${prop.area}㎡`, prop.layout || null, prop.floor || null].filter(Boolean);
 
             card.innerHTML = `
                 <div class="map-floating-head">
                     <div>
                         <div style="font-size:15px;font-weight:700;color:var(--text-primary);line-height:1.3;">${escapeHtml(prop.name)}</div>
-                        <div style="font-size:14px;font-weight:700;color:var(--terracotta);margin-top:2px;">${prop.price} 万 <span style="font-size:11px;font-weight:500;color:var(--text-muted);">(${formatMoney(unitPrice(prop))}/㎡)</span></div>
+                        <div style="font-size:14px;font-weight:700;color:var(--terracotta);margin-top:2px;">${deal ? `成交 ${formatPriceShort(ep)} 万` : `挂牌 ${formatPriceShort(prop.price)} 万`} <span style="font-size:11px;font-weight:500;color:var(--text-muted);">(${formatMoney(unitPrice(prop))}/㎡${deal ? ` · 挂牌${formatPriceShort(prop.price)}万` : ''})</span></div>
                     </div>
                     <button class="map-floating-close" onclick="clearSelectedMapProperty()" title="关闭并隐藏连线">✕</button>
                 </div>
@@ -2713,7 +2582,7 @@
                 const cls = `map-prop-pin ${p.favorite ? 'fav' : ''} ${isSelected ? 'selected' : ''}`;
                 mainMap.addHtmlMarker({
                     lng: p.lng, lat: p.lat, zIndex: isSelected ? 50 : 20,
-                    html: `<div class="${cls}">${escapeHtml(p.name)} · ${p.price}万</div>`,
+                    html: `<div class="${cls}">${escapeHtml(p.name)} · ${hasDealPrice(p) ? `成交${formatPriceShort(p.dealPrice)}万` : `${formatPriceShort(p.price)}万`}</div>`,
                     onClick: () => {
                         selectedMapPropertyId = p.id;
                         renderMainMapOverlays();
@@ -2937,6 +2806,24 @@
             }
         }
 
+        function updateModalLocationPreview() {
+            const el = document.getElementById('modalLocPreview');
+            if (!el) return;
+            const d = document.getElementById('inputDistrict')?.value.trim();
+            const pl = document.getElementById('inputPlate')?.value.trim();
+            const metro = document.getElementById('inputMetro')?.value.trim();
+            const lng = parseFloat(document.getElementById('inputLng')?.value);
+            const located = Number.isFinite(lng);
+            const parts = [[d, pl].filter(Boolean).join(' · '), metro ? `🚇 ${metro}` : ''].filter(Boolean);
+            if (parts.length > 0) {
+                el.textContent = `📍 ${parts.join(' · ')}`;
+            } else if (located) {
+                el.textContent = '📍 已定位坐标（可点下方「补充微调」查看或填写板块）';
+            } else {
+                el.textContent = '📍 未定位（搜索或点选后自动识别片区与地铁）';
+            }
+        }
+
         function setPropertyCoordsUI(lng, lat) {
             const valid = Number.isFinite(lng) && Number.isFinite(lat);
             document.getElementById('inputLng').value = valid ? lng : '';
@@ -2944,6 +2831,7 @@
             document.getElementById('coordBadge').textContent = valid
                 ? `已定位 (${lng.toFixed(4)}, ${lat.toFixed(4)})`
                 : '未定位';
+            updateModalLocationPreview();
         }
 
         function clearPropertyCoords() {
@@ -2962,6 +2850,7 @@
                 const res = await api(`/map/nearest-metro?lng=${lng}&lat=${lat}`);
                 if (res && res.text) {
                     document.getElementById('inputMetro').value = res.text;
+                    updateModalLocationPreview();
                     if (showMsg) showToast(`🚇 ${res.text}`);
                 } else if (showMsg) {
                     showToast('当前未获取到地铁站信息（请确认已配置高德 Web Key）');
@@ -2988,6 +2877,7 @@
                         if (info.district) document.getElementById('inputDistrict').value = info.district;
                         if (info.plate) document.getElementById('inputPlate').value = info.plate;
                         if (info.address) document.getElementById('inputAddress').value = info.address;
+                        updateModalLocationPreview();
                     } catch (e) { /* ignore */ }
                     autoFillNearestMetro(false);
                 });
@@ -3057,16 +2947,18 @@
             document.getElementById('inputDistrict').value = '';
             document.getElementById('inputPlate').value = '';
             document.getElementById('inputAddress').value = '';
+            document.getElementById('inputMetro').value = '';
             setPropertyCoordsUI(null, null);
             document.getElementById('poiSearchResults').classList.remove('active');
             document.getElementById('pickerMapWrap').classList.remove('active');
+            document.getElementById('modalExtraDetails').open = false;
             document.getElementById('inputLayout').value = '';
             document.getElementById('inputArea').value = '';
             document.getElementById('inputPrice').value = '';
+            document.getElementById('inputDealPrice').value = '';
             document.getElementById('inputFloor').value = '';
             document.getElementById('inputYearBuilt').value = '';
             document.getElementById('inputPropertyType').value = '二手房';
-            document.getElementById('inputMetro').value = '';
             document.getElementById('inputTags').value = '';
             document.getElementById('inputNotes').value = '';
             document.getElementById('addModal').classList.add('active');
@@ -3083,16 +2975,18 @@
             document.getElementById('inputDistrict').value = p.district || '';
             document.getElementById('inputPlate').value = p.plate || '';
             document.getElementById('inputAddress').value = p.address || '';
+            document.getElementById('inputMetro').value = p.metro || '';
             setPropertyCoordsUI(p.lng, p.lat);
             document.getElementById('poiSearchResults').classList.remove('active');
             document.getElementById('pickerMapWrap').classList.remove('active');
+            document.getElementById('modalExtraDetails').open = false;
             document.getElementById('inputLayout').value = p.layout || '';
             document.getElementById('inputArea').value = p.area || '';
             document.getElementById('inputPrice').value = p.price || '';
+            document.getElementById('inputDealPrice').value = hasDealPrice(p) ? p.dealPrice : '';
             document.getElementById('inputFloor').value = p.floor || '';
             document.getElementById('inputYearBuilt').value = p.yearBuilt || '';
             document.getElementById('inputPropertyType').value = p.propertyType || '二手房';
-            document.getElementById('inputMetro').value = p.metro || '';
             document.getElementById('inputTags').value = (p.tags || []).join(', ');
             document.getElementById('inputNotes').value = p.notes || '';
             document.getElementById('addModal').classList.add('active');
@@ -3109,9 +3003,12 @@
         async function saveProperty() {
             const name = document.getElementById('inputName').value.trim();
             const price = parseFloat(document.getElementById('inputPrice').value);
+            const dealRaw = document.getElementById('inputDealPrice').value.trim();
+            const dealParsed = dealRaw === '' ? null : parseFloat(dealRaw);
 
             if (!name) { alert('请输入小区名称'); return; }
-            if (isNaN(price) || price <= 0) { alert('请输入有效总价'); return; }
+            if (isNaN(price) || price <= 0) { alert('请输入有效挂牌总价'); return; }
+            if (dealRaw !== '' && (isNaN(dealParsed) || dealParsed <= 0)) { alert('成交价必须大于 0，或留空'); return; }
 
             const editIdx = parseInt(document.getElementById('editIndex').value, 10);
             const tagStr = document.getElementById('inputTags').value;
@@ -3129,6 +3026,7 @@
                 layout: document.getElementById('inputLayout').value.trim(),
                 area: parseFloat(document.getElementById('inputArea').value) || 0,
                 price,
+                dealPrice: dealParsed,
                 floor: document.getElementById('inputFloor').value.trim(),
                 metro: document.getElementById('inputMetro').value.trim(),
                 yearBuilt: parseInt(document.getElementById('inputYearBuilt').value, 10) || null,
@@ -3176,7 +3074,6 @@
 
         // ===== Render All =====
         function renderAll() {
-            renderBudgetBar();
             renderProperties();
             renderCompare();
             if (document.getElementById('tab-map')?.classList.contains('active')) {
@@ -3193,6 +3090,9 @@
                 localStorage.setItem('policyVersion', POLICY.version);
             }
             const mapFields = {
+                calcDown: 'calcDown',
+                calcGjj: 'calcGjj',
+                calcMaxMonthly: 'calcMaxMonthly',
                 calcGjjRate: 'calcGjjRate',
                 calcBizRate: 'calcBizRate',
                 calcDeal: 'calcDeal',
@@ -3265,6 +3165,31 @@
                 if (pop) pop.classList.remove('active');
             }
         });
+
+        // Mobile touch swipe on photo lightbox
+        (function bindLightboxSwipe() {
+            const stage = document.getElementById('lightboxStage');
+            if (!stage) return;
+            let startX = 0, startY = 0, tracking = false;
+            stage.addEventListener('touchstart', (e) => {
+                if (lightboxState.zoomed || !e.touches || e.touches.length !== 1) {
+                    tracking = false;
+                    return;
+                }
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+                tracking = true;
+            }, { passive: true });
+            stage.addEventListener('touchend', (e) => {
+                if (!tracking || lightboxState.zoomed || !e.changedTouches || !e.changedTouches[0]) return;
+                tracking = false;
+                const dx = e.changedTouches[0].clientX - startX;
+                const dy = e.changedTouches[0].clientY - startY;
+                if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                    stepLightbox(dx < 0 ? 1 : -1);
+                }
+            }, { passive: true });
+        })();
     </script>
 </body>
 </html>

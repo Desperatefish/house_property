@@ -147,4 +147,40 @@ test('export and import preserve anchors and remain backward compatible with leg
   const propsAfterLegacy = await req('/api/properties');
   assert.equal(propsAfterLegacy.data[0].name, '老备份测试房');
   assert.equal(propsAfterLegacy.data[0].lng, null);
+  assert.equal(propsAfterLegacy.data[0].dealPrice, null);
+});
+
+test('dealPrice creates, preserves on partial PUT, clears, and survives export/import', async () => {
+  const created = await req('/api/properties', {
+    method: 'POST',
+    body: { name: '双价格测试盘', area: 100, price: 240, dealPrice: 215 }
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.data.price, 240);
+  assert.equal(created.data.dealPrice, 215);
+
+  const partial = await req(`/api/properties/${created.data.id}`, {
+    method: 'PUT',
+    body: { favorite: true }
+  });
+  assert.equal(partial.status, 200);
+  assert.equal(partial.data.dealPrice, 215);
+
+  const cleared = await req(`/api/properties/${created.data.id}`, {
+    method: 'PUT',
+    body: { dealPrice: null }
+  });
+  assert.equal(cleared.status, 200);
+  assert.equal(cleared.data.dealPrice, null);
+
+  await req(`/api/properties/${created.data.id}`, {
+    method: 'PUT',
+    body: { dealPrice: 212 }
+  });
+  const exp = await req('/api/export');
+  const imp = await req('/api/import', { method: 'POST', body: exp.data });
+  assert.equal(imp.status, 200);
+  const after = await req('/api/properties');
+  const found = after.data.find((x) => x.name === '双价格测试盘');
+  assert.equal(found.dealPrice, 212);
 });
