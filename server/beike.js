@@ -113,11 +113,41 @@ function applyCommunityPlates(results, communities, query) {
   });
 }
 
+function placesFromCommunities(communities) {
+  const seen = new Set();
+  const places = [];
+  for (const row of communities || []) {
+    if (!row || !row.name || !row.plate || !row.district) continue;
+    const key = `${row.name}\n${row.plate}\n${row.district}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    places.push({
+      name: row.name,
+      address: '',
+      district: row.district,
+      plate: row.plate,
+      lng: null,
+      lat: null,
+      type: '商务住宅;住宅区;住宅小区',
+      source: 'beike'
+    });
+  }
+  return places;
+}
+
+// 高德从云服务器经常连不上。没有坐标结果时，仍把贝壳的行政区/板块交出去。
+function withCommunityFallback(results, communities) {
+  if (Array.isArray(results) && results.length) return results;
+  return placesFromCommunities(communities).slice(0, 8);
+}
+
 module.exports = {
   parseCommunityRegion,
   isCommunityUrl,
   communitiesFromSug,
   matchCommunity,
   searchCommunities,
-  applyCommunityPlates
+  applyCommunityPlates,
+  placesFromCommunities,
+  withCommunityFallback
 };

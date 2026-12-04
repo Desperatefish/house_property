@@ -4,7 +4,8 @@ const {
   parseCommunityRegion,
   isCommunityUrl,
   communitiesFromSug,
-  matchCommunity
+  matchCommunity,
+  withCommunityFallback
 } = require('../server/beike');
 
 test('parseCommunityRegion reads Beike plate and district', () => {
@@ -35,6 +36,20 @@ test('communitiesFromSug keeps only community cards', () => {
   assert.deepEqual(rows, [{ name: '东城金茂悦', plate: '青龙山国际新城', district: '江宁区' }]);
   assert.equal(isCommunityUrl('/xiaoqu/c1413122315496888/'), true);
   assert.equal(isCommunityUrl('/xiaoqu/chalukou1/'), false);
+});
+
+test('withCommunityFallback keeps coordinate hits and otherwise uses Beike cards', () => {
+  const communities = [
+    { name: '东城金茂悦', plate: '青龙山国际新城', district: '江宁区' },
+    { name: '东城金茂悦', plate: '青龙山国际新城', district: '江宁区' }
+  ];
+  const located = [{ name: '东城金茂悦', plate: '青龙山国际新城', lng: 118.89, lat: 31.96 }];
+  assert.equal(withCommunityFallback(located, communities), located);
+  const fallback = withCommunityFallback([], communities);
+  assert.equal(fallback.length, 1);
+  assert.equal(fallback[0].plate, '青龙山国际新城');
+  assert.equal(fallback[0].district, '江宁区');
+  assert.equal(fallback[0].lng, null);
 });
 
 test('matchCommunity does not guess when one name hits two plates', () => {

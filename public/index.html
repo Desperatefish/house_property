@@ -2827,16 +2827,23 @@
             document.getElementById('inputDistrict').value = item.district || '';
             document.getElementById('inputPlate').value = item.plate || '';
             document.getElementById('inputAddress').value = item.address || '';
-            document.getElementById('inputMetro').value = '正在查最近地铁…';
-            document.getElementById('inputWalk').value = '正在计算步行时间…';
-            setPropertyCoordsUI(item.lng, item.lat);
+            const lng = Number(item.lng);
+            const lat = Number(item.lat);
+            // null 会被 Number 收成 0，不能当成已经定位。
+            const hasCoords = item.lng !== null && item.lng !== '' && item.lat !== null && item.lat !== ''
+                && Number.isFinite(lng) && Number.isFinite(lat);
+            if (hasCoords) {
+                document.getElementById('inputMetro').value = '正在查最近地铁…';
+                document.getElementById('inputWalk').value = '正在计算步行时间…';
+            }
+            setPropertyCoordsUI(hasCoords ? lng : null, hasCoords ? lat : null);
             const box = document.getElementById('poiSearchResults');
             box.classList.remove('active');
-            if (document.getElementById('pickerMapWrap').classList.contains('active') && pickerMap) {
+            if (hasCoords && document.getElementById('pickerMapWrap').classList.contains('active') && pickerMap) {
                 renderPickerMarker(item.lng, item.lat);
                 pickerMap.setView(item.lng, item.lat, 15);
             }
-            autoFillNearestMetro(false);
+            if (hasCoords) autoFillNearestMetro(false);
         }
 
         function splitMetroText(text) {

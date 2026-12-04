@@ -1,5 +1,5 @@
 const { resolvePlate, searchFallbackPlaces, haversineKm } = require('./nanjingPlates');
-const { searchCommunities, applyCommunityPlates } = require('./beike');
+const { searchCommunities, applyCommunityPlates, withCommunityFallback } = require('./beike');
 
 const SEARCH_CACHE_TTL_MS = 10 * 60 * 1000;
 const SEARCH_CACHE_MAX = 200;
@@ -73,7 +73,10 @@ async function searchPOI(query) {
     }
     return {
       source: 'offline',
-      results: applyCommunityPlates(searchFallbackPlaces(q), communities, q)
+      results: withCommunityFallback(
+        applyCommunityPlates(searchFallbackPlaces(q), communities, q),
+        communities
+      )
     };
   }
 
@@ -125,7 +128,7 @@ async function searchPOI(query) {
       .filter(Boolean)
       .sort((a, b) => Number(isResidentialPoi(b.type)) - Number(isResidentialPoi(a.type)))
       .slice(0, 8);
-    const placed = applyCommunityPlates(results, communities, q);
+    const placed = withCommunityFallback(applyCommunityPlates(results, communities, q), communities);
 
     if (searchCache.size >= SEARCH_CACHE_MAX) {
       const oldestKey = searchCache.keys().next().value;
@@ -144,7 +147,10 @@ async function searchPOI(query) {
     return {
       source: 'offline-fallback',
       warning: err.message,
-      results: applyCommunityPlates(searchFallbackPlaces(q), communities, q)
+      results: withCommunityFallback(
+        applyCommunityPlates(searchFallbackPlaces(q), communities, q),
+        communities
+      )
     };
   }
 }
