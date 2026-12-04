@@ -36,7 +36,7 @@ const NANJING_PLATES = [
   {
     id: 'jn-zhushan',
     district: '江宁区',
-    plate: '科学园/竹山路',
+    plate: '科学园',
     lng: 118.852,
     lat: 31.931,
     radiusKm: 2.6,
@@ -45,7 +45,7 @@ const NANJING_PLATES = [
   {
     id: 'jn-dongshan',
     district: '江宁区',
-    plate: '东山',
+    plate: '东山镇',
     lng: 118.848,
     lat: 31.958,
     radiusKm: 2.7,
@@ -55,19 +55,21 @@ const NANJING_PLATES = [
     id: 'jn-chalukou',
     district: '江宁区',
     plate: '岔路口',
-    lng: 118.808,
-    lat: 31.959,
-    radiusKm: 2.0,
-    keywords: ['岔路口', '宏运大道', '明发广场', '双龙大道', '河定桥']
+    // 双龙大道与宏运大道交叉口一带。不要用整条宏运大道/双龙大道做关键词，那两条路跨了南站和九龙湖。
+    lng: 118.836,
+    lat: 31.957,
+    radiusKm: 1.6,
+    keywords: ['岔路口', '明发广场', '胜太西路']
   },
   {
-    id: 'jn-qinglongshan',
+    id: 'jn-shangfang',
     district: '江宁区',
     plate: '青龙山国际新城',
-    lng: 118.898,
-    lat: 31.968,
-    radiusKm: 3.6,
-    keywords: ['青龙山', '上坊', '青龙山国际新城']
+    // 贝壳把这片标成青龙山国际新城，不单列上坊。半径不要盖到东山镇。
+    lng: 118.89,
+    lat: 31.962,
+    radiusKm: 2.0,
+    keywords: ['上坊', '青龙山国际新城', '武成路', '石麟路']
   },
   {
     id: 'jn-daxuecheng',
@@ -119,11 +121,12 @@ const NANJING_PLATES = [
   {
     id: 'nj-nanzhan',
     district: '雨花台区',
-    plate: '南部新城/南京南站',
+    plate: '南京南站',
+    // 南广场过了宏运大道就进江宁（农花路、嘉宏峰）。行政区可以是江宁，贝壳板块是南京南站，不是岔路口。
     lng: 118.802,
     lat: 31.981,
     radiusKm: 3.2,
-    keywords: ['南京南站', '南部新城', '大校场', '花神庙', '卡子门', '大明路', '明发商业广场']
+    keywords: ['南京南站', '南部新城', '大校场', '花神庙', '卡子门', '大明路', '明发商业广场', '农花路', '嘉宏峰']
   },
   {
     id: 'yh-ruanjiangu',
@@ -232,17 +235,17 @@ const NANJING_LANDMARKS = [
   { name: '保利中央公园', address: '南京市江宁区长亭街59号', district: '江宁区', plate: '九龙湖', lng: 118.8361, lat: 31.9255 },
   { name: '新城玖珑湖', address: '南京市江宁区双龙大道诚信大道交汇处', district: '江宁区', plate: '九龙湖', lng: 118.8285, lat: 31.9067 },
   { name: '中冶天城', address: '南京市江宁区殷富街375号', district: '江宁区', plate: '九龙湖', lng: 118.8174, lat: 31.9248 },
-  { name: '上元中学', address: '南京市江宁区天印大道701号', district: '江宁区', plate: '东山', lng: 118.8597, lat: 31.9608 },
+  { name: '上元中学', address: '南京市江宁区天印大道701号', district: '江宁区', plate: '东山镇', lng: 118.8597, lat: 31.9608 },
   { name: '青龙山国际新城', address: '南京市江宁区上坊片区', district: '江宁区', plate: '青龙山国际新城', lng: 118.8980, lat: 31.9680 },
-  { name: '天佑路小学附近', address: '南京市江宁区天佑路', district: '江宁区', plate: '东山', lng: 118.8495, lat: 31.9552 },
-  { name: '科宁路附近', address: '南京市江宁区科宁路', district: '江宁区', plate: '东山', lng: 118.8548, lat: 31.9516 },
+  { name: '天佑路小学附近', address: '南京市江宁区天佑路', district: '江宁区', plate: '东山镇', lng: 118.8495, lat: 31.9552 },
+  { name: '科宁路附近', address: '南京市江宁区科宁路', district: '江宁区', plate: '东山镇', lng: 118.8548, lat: 31.9516 },
   { name: '九龙湖地铁站', address: '南京市江宁区双龙大道九龙湖站', district: '江宁区', plate: '九龙湖', lng: 118.8235, lat: 31.9165 },
   { name: '诚信大道地铁站', address: '南京市江宁区诚信大道站', district: '江宁区', plate: '九龙湖', lng: 118.8286, lat: 31.9278 },
   { name: '百家湖地铁站', address: '南京市江宁区双龙大道百家湖站', district: '江宁区', plate: '百家湖', lng: 118.8158, lat: 31.9339 },
-  { name: '竹山路地铁站', address: '南京市江宁区竹山路站', district: '江宁区', plate: '科学园/竹山路', lng: 118.8406, lat: 31.9336 },
-  { name: '东山地铁站', address: '南京市江宁区东山站', district: '江宁区', plate: '东山', lng: 118.8386, lat: 31.9556 },
+  { name: '竹山路地铁站', address: '南京市江宁区竹山路站', district: '江宁区', plate: '科学园', lng: 118.8406, lat: 31.9336 },
+  { name: '东山地铁站', address: '南京市江宁区东山站', district: '江宁区', plate: '东山镇', lng: 118.8386, lat: 31.9556 },
   { name: '上秦淮西地铁站', address: '南京市江宁区上秦淮西站', district: '江宁区', plate: '上秦淮', lng: 118.8313, lat: 31.8521 },
-  { name: '南京南站', address: '南京市雨花台区玉兰路98号', district: '雨花台区', plate: '南部新城/南京南站', lng: 118.7931, lat: 31.9707 },
+  { name: '南京南站', address: '南京市雨花台区玉兰路98号', district: '雨花台区', plate: '南京南站', lng: 118.7931, lat: 31.9707 },
   { name: '中国南京软件谷', address: '南京市雨花台区软件大道', district: '雨花台区', plate: '软件谷', lng: 118.7503, lat: 31.9743 },
   { name: '河西奥体/元通', address: '南京市建邺区江东中路', district: '建邺区', plate: '河西中', lng: 118.7225, lat: 31.9990 },
   { name: '新街口', address: '南京市鼓楼/秦淮区新街口商圈', district: '鼓楼区', plate: '新街口/城中', lng: 118.7841, lat: 32.0418 },
@@ -285,9 +288,8 @@ function resolvePlate({
         nearestAny = p;
       }
       if (km <= p.radiusKm) {
-        // 归一化距离，若行政区也匹配则给予轻微加权优势
-        const districtBonus = cleanDistrict && p.district === cleanDistrict ? 0.8 : 1;
-        const score = (km / p.radiusKm) * districtBonus;
+        // 用到圆心的相对距离，不按行政区加分。南站南侧在江宁，加分会把它错判成岔路口。
+        const score = km / p.radiusKm;
         if (score < bestScore) {
           bestScore = score;
           bestInRadius = p;

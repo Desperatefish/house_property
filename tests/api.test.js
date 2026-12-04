@@ -131,7 +131,7 @@ test('offline search and regeo endpoints work without AMap keys', async () => {
   const regeoRes = await req('/api/map/regeo?lng=118.8597&lat=31.9608');
   assert.equal(regeoRes.status, 200);
   assert.equal(regeoRes.data.district, '江宁区');
-  assert.equal(regeoRes.data.plate, '东山');
+  assert.equal(regeoRes.data.plate, '东山镇');
 });
 
 test('export and import preserve anchors and remain backward compatible with legacy backups', async () => {

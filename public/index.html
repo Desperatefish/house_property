@@ -381,20 +381,6 @@
         .metric-val { font-size: 15px; font-weight: 700; color: var(--text-primary); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .metric-val.price { color: var(--terracotta); }
         .metric-sub { font-size: 10.5px; color: var(--text-secondary); line-height: 1.35; overflow-wrap: anywhere; }
-        .loc-preview-pill {
-            margin-top: 7px;
-            padding: 6px 10px;
-            border-radius: var(--radius-sm);
-            background: var(--bg-subtle);
-            border: 1px solid var(--border-hair);
-            font-size: 12px;
-            color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
         .card-commute {
             display: flex;
             flex-wrap: wrap;
@@ -981,7 +967,7 @@
             <div class="prop-toolbar">
                 <input type="text" class="toolbar-search" id="propSearchInput" placeholder="🔍 搜小区、地铁站、片区、看房笔记…" oninput="renderProperties()">
                 <select class="toolbar-select" id="propPlateFilter" onchange="renderProperties()">
-                    <option value="">全部片区</option>
+                    <option value="">全部板块</option>
                 </select>
                 <button class="btn btn-sm" id="filterFavBtn" onclick="toggleQuickFilter('fav')">⭐ 收藏</button>
                 <select class="toolbar-select" id="sortSelect" onchange="renderProperties()"></select>
@@ -1176,26 +1162,54 @@
             <h2 id="modalTitle">添加房源</h2>
             <div class="form-group">
                 <label>小区名称 *</label>
-                <input type="text" id="inputName" placeholder="如：万科翡翠公园 (91㎡)" oninput="syncPoiQueryFromName()">
-            </div>
-            <div class="form-group">
-                <label>搜索定位 / 地图选点（选完小区自动填片区与最近地铁）</label>
                 <div class="search-row">
-                    <input type="text" id="poiSearchInput" placeholder="输入小区名/地标搜索，如：万科翡翠公园" onkeydown="if(event.key==='Enter'){event.preventDefault();searchPropertyPoi();}">
+                    <input type="text" id="inputName" placeholder="如：万科翡翠公园，或天元东路 211 号" oninput="schedulePropertyPoiSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();searchPropertyPoi();}">
                     <button type="button" class="btn btn-sm" onclick="searchPropertyPoi()">🔍 定位</button>
                     <button type="button" class="btn btn-sm" onclick="togglePickerMap()">🗺️ 点选</button>
-                </div>
-                <div class="loc-preview-pill">
-                    <span id="modalLocPreview">📍 未定位（搜索或点选后自动识别片区与地铁）</span>
-                    <span id="coordBadge" style="font-size:11px;color:var(--text-muted);flex-shrink:0;">未定位</span>
                 </div>
                 <div class="search-results" id="poiSearchResults"></div>
                 <div class="picker-map-wrap" id="pickerMapWrap">
                     <div id="pickerMapCanvas"></div>
                     <div style="padding:6px 10px;font-size:11px;color:var(--text-secondary);background:var(--bg-subtle);">
-                        点击地图任意位置可直接定位并自动识别南京行政区与片区
+                        点击地图任意位置，分别填入行政区和板块
                     </div>
                 </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label>行政区</label>
+                    <input type="text" id="inputDistrict" placeholder="如：江宁区、鼓楼区">
+                </div>
+                <div class="form-group">
+                    <label>板块</label>
+                    <input type="text" id="inputPlate" list="nanjingPlatesDatalist" placeholder="如：九龙湖、百家湖、龙江">
+                    <datalist id="nanjingPlatesDatalist"></datalist>
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label>最近地铁站</label>
+                    <div class="search-row">
+                        <input type="text" id="inputMetro" placeholder="如：3号线 南京南站站(5号口)">
+                        <button type="button" class="btn btn-xs" onclick="autoFillNearestMetro(true)">🚇 自动算</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>步行距离 / 时间</label>
+                    <input type="text" id="inputWalk" placeholder="如：步行约 1.5km（20分钟）">
+                </div>
+            </div>
+            <div class="form-group">
+                <label style="display:flex;justify-content:space-between;">
+                    <span>详细地址</span>
+                    <span id="coordBadge" style="font-weight:400;color:var(--text-muted);font-size:11px;">未定位</span>
+                </label>
+                <div class="search-row">
+                    <input type="text" id="inputAddress" placeholder="定位后自动填充，可手动补充">
+                    <button type="button" class="btn btn-xs" onclick="clearPropertyCoords()">清除坐标</button>
+                </div>
+                <input type="hidden" id="inputLng">
+                <input type="hidden" id="inputLat">
             </div>
 
             <div class="form-grid-2">
@@ -1224,58 +1238,19 @@
                     <input type="text" id="inputFloor" placeholder="如：中层 15/33">
                 </div>
                 <div class="form-group">
-                    <label>建造年份</label>
+                    <label>交付年份</label>
                     <input type="number" id="inputYearBuilt" placeholder="如：2017">
                 </div>
             </div>
             <div class="form-group">
                 <label>标签（逗号分隔，选填）</label>
-                <input type="text" id="inputTags" placeholder="如：满五唯一,近地铁,边户">
+                <input type="text" id="inputTags" placeholder="如：近地铁,边户">
             </div>
             <div class="form-group">
                 <label>看房备注</label>
                 <textarea id="inputNotes" rows="2" placeholder="采光、噪音、房东诚意度、同户型成交情况等"></textarea>
             </div>
 
-            <details class="calc-box" id="modalExtraDetails">
-                <summary>⚙️ 位置、地铁与房源类型微调（定位后已自动填好，一般不用改）</summary>
-                <div class="form-grid-2" style="margin-top:10px;">
-                    <div class="form-group">
-                        <label>所在行政区</label>
-                        <input type="text" id="inputDistrict" placeholder="如：江宁区" oninput="updateModalLocationPreview()">
-                    </div>
-                    <div class="form-group">
-                        <label>所属片区 / 板块</label>
-                        <input type="text" id="inputPlate" list="nanjingPlatesDatalist" placeholder="如：九龙湖" oninput="updateModalLocationPreview()">
-                        <datalist id="nanjingPlatesDatalist"></datalist>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>详细地址与坐标</label>
-                    <div class="search-row">
-                        <input type="text" id="inputAddress" placeholder="定位后自动填充，可手动补充">
-                        <button type="button" class="btn btn-xs" onclick="clearPropertyCoords()">清除坐标</button>
-                    </div>
-                    <input type="hidden" id="inputLng">
-                    <input type="hidden" id="inputLat">
-                </div>
-                <div class="form-grid-2">
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label>最近地铁站</label>
-                        <div class="search-row">
-                            <input type="text" id="inputMetro" placeholder="定位后自动测算" oninput="updateModalLocationPreview()">
-                            <button type="button" class="btn btn-xs" onclick="autoFillNearestMetro(true)">🚇 自动算</button>
-                        </div>
-                    </div>
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label>房源类型</label>
-                        <select id="inputPropertyType">
-                            <option value="二手房" selected>二手房</option>
-                            <option value="新房">新房</option>
-                        </select>
-                    </div>
-                </div>
-            </details>
             <input type="hidden" id="editIndex" value="-1">
             <div class="modal-actions">
                 <button class="btn" onclick="closeAddModal()">取消</button>
@@ -1391,7 +1366,9 @@
         let propertyViewMode = localStorage.getItem('propertyViewMode') || 'cards';
         let filterFavOnly = false;
         let pkSelectedIds = JSON.parse(localStorage.getItem('pkSelectedIds') || '[]');
-        let poiSearchManuallyEdited = false;
+        let poiQueryLocked = false;
+        let poiSearchTimer = null;
+        let poiSearchSeq = 0;
         const noteTimers = {};
         let pendingUploadPropertyId = null;
         const photoUploadStatus = {};
@@ -1546,9 +1523,10 @@
             if (plateSel) {
                 const prev = plateSel.value;
                 const plates = [...new Set(properties.map((p) => [p.district, p.plate].filter(Boolean).join(' · ')).filter(Boolean))];
-                let html = '<option value="">全部片区</option>';
+                let html = '<option value="">全部板块</option>';
                 plates.forEach((pl) => {
-                    html += `<option value="${escapeHtml(pl)}">${escapeHtml(pl)}</option>`;
+                    const [district, plate] = pl.split(' · ');
+                    html += `<option value="${escapeHtml(pl)}">${escapeHtml(formatPlaceBits(district, plate))}</option>`;
                 });
                 if (properties.some((p) => !p.plate && !p.district)) {
                     html += '<option value="__unlocated__">未识别片区/待定位</option>';
@@ -1675,7 +1653,7 @@
                                 <tr>
                                     <th>PK</th>
                                     <th>小区 / 地铁</th>
-                                    <th>片区</th>
+                                    <th>板块</th>
                                     <th>挂牌 / 成交价</th>
                                     <th>面积 / 户型 / 楼层</th>
                                     ${locatedAnchors.map((a) => `<th>${escapeHtml(a.icon)} ${escapeHtml(a.name)}</th>`).join('')}
@@ -1689,24 +1667,24 @@
                                     const deal = hasDealPrice(p);
                                     const age = houseAge(p);
                                     const hasCoords = Number.isFinite(p.lng) && Number.isFinite(p.lat);
-                                    const plateText = [p.district?.replace(/区$/, ''), p.plate].filter(Boolean).join('·');
                                     const isPk = pkSelectedIds.includes(p.id);
+                                    const placeCell = (p.plate || p.district)
+                                        ? `${p.plate ? `<div>${escapeHtml(p.plate)}板块</div>` : ''}${p.district ? `<div style="font-size:11px;color:var(--text-muted);">${escapeHtml(p.district)}</div>` : ''}`
+                                        : `<span class="pill amber" onclick="editProperty(${i}, true)">待定位</span>`;
                                     return `<tr>
                                         <td><button class="icon-btn pk ${isPk ? 'active' : ''}" onclick="togglePkProperty(${p.id})" title="加入横排PK">${isPk ? '✓' : 'PK'}</button></td>
                                         <td>
                                             <div style="font-weight:700;cursor:pointer;color:var(--text-primary);" onclick="editProperty(${i})">${escapeHtml(p.name)}</div>
                                             ${p.metro ? `<div style="font-size:11px;color:var(--text-muted);">${escapeHtml(p.metro)}</div>` : ''}
                                         </td>
-                                        <td>${plateText
-                                            ? `<span class="pill sage">${escapeHtml(plateText)}</span>`
-                                            : `<span class="pill amber" onclick="editProperty(${i}, true)">待定位</span>`}</td>
+                                        <td>${placeCell}</td>
                                         <td>
                                             <span class="${ep === minP ? 'best' : ''}" style="font-weight:700;">${deal ? `成交 ${formatPriceShort(p.dealPrice)}万` : `挂牌 ${formatPriceShort(p.price)}万`}</span>
                                             <div class="${up === minU ? 'best' : ''}" style="font-size:11px;color:var(--text-muted);">${deal ? `挂牌 ${formatPriceShort(p.price)}万 · ` : ''}${formatMoney(up)}/㎡</div>
                                         </td>
                                         <td>
                                             <div>${p.area}㎡ · ${escapeHtml(p.layout || '—')}</div>
-                                            <div style="font-size:11px;color:var(--text-muted);">${[p.yearBuilt ? `${p.yearBuilt}年(房龄${age}年)` : '年份未填', p.floor].filter(Boolean).map(escapeHtml).join(' · ')}</div>
+                                            <div style="font-size:11px;color:var(--text-muted);">${[p.yearBuilt ? `${p.yearBuilt}年交付(房龄${age}年)` : '交付年未填', p.floor].filter(Boolean).map(escapeHtml).join(' · ')}</div>
                                         </td>
                                         ${locatedAnchors.map((a) => {
                                             const m = hasCoords ? getDistanceToAnchor(p, a) : null;
@@ -1738,7 +1716,6 @@
                 const up = unitPrice(p);
                 const diff = deal && p.price > p.dealPrice ? formatPriceShort(p.price - p.dealPrice) : null;
                 const hasCoords = Number.isFinite(p.lng) && Number.isFinite(p.lat);
-                const plateLabel = [p.district, p.plate].filter(Boolean).join(' · ');
                 const isPk = pkSelectedIds.includes(p.id);
 
                 const commuteChips = hasCoords && locatedAnchors.length
@@ -1754,8 +1731,8 @@
                         <div class="card-title-wrap">
                             <div class="card-name">${escapeHtml(p.name)}</div>
                             <div class="card-badges">
-                                ${plateLabel
-                                    ? `<span class="pill sage">📍 ${escapeHtml(plateLabel)}</span>`
+                                ${(p.district || p.plate)
+                                    ? `${p.district ? `<span class="pill">${escapeHtml(p.district)}</span>` : ''}${p.plate ? `<span class="pill sage">${escapeHtml(p.plate)}板块</span>` : ''}`
                                     : `<span class="pill amber" onclick="editProperty(${i}, true)">📍 待定位</span>`}
                                 ${deal ? '<span class="pill sage">🤝 已记成交价</span>' : ''}
                                 ${p.propertyType === '新房' ? '<span class="pill slate">新房</span>' : ''}
@@ -1783,9 +1760,9 @@
                             <div class="metric-sub">${escapeHtml(p.layout || '户型待填')}</div>
                         </div>
                         <div class="metric-cell">
-                            <div class="metric-label">楼层 / 年份</div>
+                            <div class="metric-label">楼层 / 交付</div>
                             <div class="metric-val" style="font-size:13.5px;">${escapeHtml(p.floor || '楼层待填')}</div>
-                            <div class="metric-sub">${age !== null ? `${p.yearBuilt}年 · 房龄${age}年` : '年份待填'}</div>
+                            <div class="metric-sub">${age !== null ? `${p.yearBuilt}年 · 房龄${age}年` : '交付年待填'}</div>
                         </div>
                     </div>
 
@@ -2068,7 +2045,7 @@
             const ep = effectivePrice(p);
             document.getElementById('calcPrice').value = ep;
             document.getElementById('calcArea').value = p.area || 90;
-            document.getElementById('calcDeal').value = p.propertyType === '新房' ? '新房' : '二手房';
+            document.getElementById('calcDeal').value = inferPropertyType(p.yearBuilt);
             onDealChange();
             switchTab('calculator');
             showToast(`已带入「${p.name}」${hasDealPrice(p) ? `成交价 ${ep}万` : `挂牌价 ${ep}万`}`);
@@ -2127,8 +2104,9 @@
                 { label: '成交参考价', render: (e) => hasDealPrice(e.p) ? `<strong style="font-size:15px;color:var(--terracotta)">${formatPriceShort(e.p.dealPrice)} 万</strong>` : '<span style="color:var(--text-muted)">—</span>', isBest: (e) => minDealPrice !== null && hasDealPrice(e.p) && e.p.dealPrice === minDealPrice },
                 { label: '折合单价', render: (e) => `${formatMoney(e.up)} 元/㎡${hasDealPrice(e.p) ? ' <span style="font-size:10.5px;color:var(--text-muted)">(按成交)</span>' : ''}`, isBest: (e) => e.up === minUp },
                 { label: '面积 / 户型', render: (e) => `${e.p.area} ㎡ · ${escapeHtml(e.p.layout || '—')}`, isBest: (e) => e.p.area === maxArea },
-                { label: '所属片区', render: (e) => escapeHtml([e.p.district, e.p.plate].filter(Boolean).join(' · ') || '待定位') },
-                { label: '年份 / 房龄', render: (e) => e.p.yearBuilt ? `${e.p.yearBuilt}年（${e.age}年）` : '—' },
+                { label: '板块', render: (e) => escapeHtml(e.p.plate ? `${e.p.plate}板块` : '—') },
+                { label: '行政区', render: (e) => escapeHtml(e.p.district || '—') },
+                { label: '交付 / 房龄', render: (e) => e.p.yearBuilt ? `${e.p.yearBuilt}年交付（房龄${e.age}年）` : '—' },
                 { label: '楼层', render: (e) => escapeHtml(e.p.floor || '—') },
                 { label: '最近地铁', render: (e) => escapeHtml(e.p.metro || '—') }
             ];
@@ -2507,7 +2485,7 @@
 
             const idx = properties.findIndex((x) => x.id === prop.id);
             const locatedAnchors = anchors.filter((a) => Number.isFinite(a.lng) && Number.isFinite(a.lat));
-            const plateText = [prop.district, prop.plate].filter(Boolean).join(' · ') || '未识别片区';
+            const plateText = formatPlaceBits(prop.district, prop.plate) || '未识别板块';
             const deal = hasDealPrice(prop);
             const ep = effectivePrice(prop);
             const metaParts = [plateText, `${prop.area}㎡`, prop.layout || null, prop.floor || null].filter(Boolean);
@@ -2734,7 +2712,7 @@
             }
             box.innerHTML = res.results.map((item, idx) => `
                 <div class="search-result-item" data-idx="${idx}">
-                    <div><strong>${escapeHtml(item.name)}</strong> <span style="color:var(--sage)">${escapeHtml([item.district, item.plate].filter(Boolean).join('·'))}</span></div>
+                    <div><strong>${escapeHtml(item.name)}</strong> <span style="color:var(--sage)">${escapeHtml(formatPlaceBits(item.district, item.plate))}</span></div>
                     <div style="color:var(--text-muted);font-size:11px;">${escapeHtml(item.address || '')}</div>
                 </div>
             `).join('');
@@ -2802,28 +2780,100 @@
         }
 
         // ===== Property Add/Edit Modal & Picker =====
-        function syncPoiQueryFromName() {
-            if (!poiSearchManuallyEdited) {
-                document.getElementById('poiSearchInput').value = document.getElementById('inputName').value;
-            }
+        function formatPlaceBits(district, plate) {
+            const plateName = String(plate || '').trim();
+            const districtName = String(district || '').trim();
+            const bits = [];
+            if (plateName) bits.push(plateName.endsWith('板块') ? plateName : `${plateName}板块`);
+            if (districtName) bits.push(districtName);
+            return bits.join(' · ');
         }
 
-        function updateModalLocationPreview() {
-            const el = document.getElementById('modalLocPreview');
-            if (!el) return;
-            const d = document.getElementById('inputDistrict')?.value.trim();
-            const pl = document.getElementById('inputPlate')?.value.trim();
-            const metro = document.getElementById('inputMetro')?.value.trim();
-            const lng = parseFloat(document.getElementById('inputLng')?.value);
-            const located = Number.isFinite(lng);
-            const parts = [[d, pl].filter(Boolean).join(' · '), metro ? `🚇 ${metro}` : ''].filter(Boolean);
-            if (parts.length > 0) {
-                el.textContent = `📍 ${parts.join(' · ')}`;
-            } else if (located) {
-                el.textContent = '📍 已定位坐标（可点下方「补充微调」查看或填写板块）';
-            } else {
-                el.textContent = '📍 未定位（搜索或点选后自动识别片区与地铁）';
+        function schedulePropertyPoiSearch() {
+            poiQueryLocked = false;
+            clearTimeout(poiSearchTimer);
+            const q = (document.getElementById('inputName').value || '').trim();
+            if (q.length < 2) {
+                poiSearchSeq++;
+                const box = document.getElementById('poiSearchResults');
+                box.classList.remove('active');
+                box.innerHTML = '';
+                return;
             }
+            poiSearchTimer = setTimeout(() => searchPropertyPoi({ autoApply: true }), 400);
+        }
+
+        function chooseAutoPoi(results, query) {
+            const q = String(query || '').trim();
+            if (!q) return null;
+            const related = (results || []).filter((item) => {
+                const name = String(item.name || '');
+                return name.includes(q) || (name.length >= 2 && q.includes(name));
+            });
+            if (!related.length) return null;
+            const residential = related.filter((item) => String(item.type || '').includes('住宅'));
+            const pool = residential.length ? residential : related;
+            const plates = new Set(pool.map((item) => item.plate || ''));
+            // 名字太短且跨了多个板块时不猜，留给下面的列表手选。
+            if (q.length < 4 && plates.size > 1) return null;
+            return pool[0];
+        }
+
+        function applyPoiSelection(item, q, { replaceName = false } = {}) {
+            const typed = document.getElementById('inputName').value.trim();
+            if (replaceName && (!typed || typed === q)) {
+                document.getElementById('inputName').value = item.name;
+            }
+            document.getElementById('inputDistrict').value = item.district || '';
+            document.getElementById('inputPlate').value = item.plate || '';
+            document.getElementById('inputAddress').value = item.address || '';
+            document.getElementById('inputMetro').value = '正在查最近地铁…';
+            document.getElementById('inputWalk').value = '正在计算步行时间…';
+            setPropertyCoordsUI(item.lng, item.lat);
+            const box = document.getElementById('poiSearchResults');
+            box.classList.remove('active');
+            if (document.getElementById('pickerMapWrap').classList.contains('active') && pickerMap) {
+                renderPickerMarker(item.lng, item.lat);
+                pickerMap.setView(item.lng, item.lat, 15);
+            }
+            autoFillNearestMetro(false);
+        }
+
+        function splitMetroText(text) {
+            const raw = String(text || '').trim();
+            if (!raw) return { station: '', walk: '' };
+            const parts = raw.split(/\s*·\s*/);
+            if (parts.length >= 2) {
+                return { station: parts[0].trim(), walk: parts.slice(1).join(' · ').trim() };
+            }
+            if (/^(步行|直线)/.test(raw)) return { station: '', walk: raw };
+            return { station: raw, walk: '' };
+        }
+
+        function joinMetroText(station, walk) {
+            const s = String(station || '').trim();
+            const w = String(walk || '').trim();
+            if (s && w) return `${s} · ${w}`;
+            return s || w;
+        }
+
+        function readMetroText() {
+            return joinMetroText(
+                document.getElementById('inputMetro').value,
+                document.getElementById('inputWalk').value
+            );
+        }
+
+        function setMetroFields(text) {
+            const parts = splitMetroText(text);
+            document.getElementById('inputMetro').value = parts.station;
+            document.getElementById('inputWalk').value = parts.walk;
+        }
+
+        function inferPropertyType(yearBuilt) {
+            const year = Number(yearBuilt);
+            if (!Number.isFinite(year) || year <= 0) return '二手房';
+            return year >= new Date().getFullYear() ? '新房' : '二手房';
         }
 
         function setPropertyCoordsUI(lng, lat) {
@@ -2833,7 +2883,6 @@
             document.getElementById('coordBadge').textContent = valid
                 ? `已定位 (${lng.toFixed(4)}, ${lat.toFixed(4)})`
                 : '未定位';
-            updateModalLocationPreview();
         }
 
         function clearPropertyCoords() {
@@ -2848,16 +2897,27 @@
                 if (showMsg) showToast('请先搜索或点击地图定位小区坐标');
                 return;
             }
+            const lngRaw = document.getElementById('inputLng').value;
+            const latRaw = document.getElementById('inputLat').value;
             try {
                 const res = await api(`/map/nearest-metro?lng=${lng}&lat=${lat}`);
+                if (!document.getElementById('addModal').classList.contains('active')) return;
+                if (document.getElementById('inputLng').value !== lngRaw || document.getElementById('inputLat').value !== latRaw) return;
                 if (res && res.text) {
-                    document.getElementById('inputMetro').value = res.text;
-                    updateModalLocationPreview();
+                    setMetroFields(res.text);
                     if (showMsg) showToast(`🚇 ${res.text}`);
+                } else if (document.getElementById('inputWalk').value === '正在计算步行时间…') {
+                    document.getElementById('inputMetro').value = '';
+                    document.getElementById('inputWalk').value = '';
+                    if (showMsg) showToast('当前未获取到地铁站信息（请确认已配置高德 Web Key）');
                 } else if (showMsg) {
                     showToast('当前未获取到地铁站信息（请确认已配置高德 Web Key）');
                 }
             } catch (e) {
+                if (document.getElementById('inputLng').value === lngRaw && document.getElementById('inputWalk').value === '正在计算步行时间…') {
+                    document.getElementById('inputMetro').value = '';
+                    document.getElementById('inputWalk').value = '';
+                }
                 if (showMsg) showToast('⚠️ 地铁测算失败');
             }
         }
@@ -2879,7 +2939,6 @@
                         if (info.district) document.getElementById('inputDistrict').value = info.district;
                         if (info.plate) document.getElementById('inputPlate').value = info.plate;
                         if (info.address) document.getElementById('inputAddress').value = info.address;
-                        updateModalLocationPreview();
                     } catch (e) { /* ignore */ }
                     autoFillNearestMetro(false);
                 });
@@ -2902,11 +2961,34 @@
             });
         }
 
-        async function searchPropertyPoi() {
-            const q = (document.getElementById('poiSearchInput').value || document.getElementById('inputName').value).trim();
-            if (!q) { showToast('请先输入小区名称或地标关键词'); return; }
-            const res = await api(`/map/search?q=${encodeURIComponent(q)}`);
+        async function searchPropertyPoi({ autoApply = false } = {}) {
+            clearTimeout(poiSearchTimer);
+            const q = (document.getElementById('inputName').value || '').trim();
             const box = document.getElementById('poiSearchResults');
+            if (!q) {
+                if (!autoApply) showToast('请先输入小区名称或地址');
+                return;
+            }
+            const seq = ++poiSearchSeq;
+            if (!autoApply) {
+                box.innerHTML = `<div class="search-result-item" style="color:var(--text-muted)">正在搜索…</div>`;
+                box.classList.add('active');
+            }
+            let res;
+            try {
+                res = await api(`/map/search?q=${encodeURIComponent(q)}`);
+            } catch (err) {
+                if (seq !== poiSearchSeq) return;
+                box.innerHTML = `<div class="search-result-item" style="color:var(--text-muted)">搜索失败：${escapeHtml(err.message)}</div>`;
+                return;
+            }
+            if (seq !== poiSearchSeq) return;
+            if (document.getElementById('inputName').value.trim() !== q) return;
+            const best = autoApply ? chooseAutoPoi(res.results, q) : null;
+            if (best) {
+                applyPoiSelection(best, q, { replaceName: false });
+                return;
+            }
             if (!res.results || res.results.length === 0) {
                 box.innerHTML = `<div class="search-result-item" style="color:var(--text-muted)">未找到匹配结果，可点右侧「🗺️ 点选」在地图上直接选点</div>`;
                 box.classList.add('active');
@@ -2914,28 +2996,18 @@
             }
             box.innerHTML = res.results.map((item, idx) => `
                 <div class="search-result-item" data-idx="${idx}">
-                    <div><strong>${escapeHtml(item.name)}</strong> <span style="color:var(--sage)">${escapeHtml([item.district, item.plate].filter(Boolean).join(' · '))}</span></div>
+                    <div><strong>${escapeHtml(item.name)}</strong> <span style="color:var(--sage)">${escapeHtml(formatPlaceBits(item.district, item.plate))}</span></div>
                     <div style="color:var(--text-muted);font-size:11px;">${escapeHtml(item.address || '')}</div>
                 </div>
             `).join('');
             box.classList.add('active');
+            box.scrollIntoView({ block: 'nearest' });
             box.querySelectorAll('.search-result-item').forEach((el) => {
                 el.onclick = () => {
                     const item = res.results[parseInt(el.dataset.idx, 10)];
-                    if (!document.getElementById('inputName').value.trim()) {
-                        document.getElementById('inputName').value = item.name;
-                    }
-                    document.getElementById('inputDistrict').value = item.district || '';
-                    document.getElementById('inputPlate').value = item.plate || '';
-                    document.getElementById('inputAddress').value = item.address || '';
-                    setPropertyCoordsUI(item.lng, item.lat);
-                    if (document.getElementById('pickerMapWrap').classList.contains('active')) {
-                        renderPickerMarker(item.lng, item.lat);
-                        pickerMap.setView(item.lng, item.lat, 15);
-                    }
-                    box.classList.remove('active');
-                    showToast(`已定位至 ${item.district || ''} ${item.plate || ''}`);
-                    autoFillNearestMetro(false);
+                    poiQueryLocked = true;
+                    applyPoiSelection(item, q, { replaceName: true });
+                    showToast(`已定位：${formatPlaceBits(item.district, item.plate)}`);
                 };
             });
         }
@@ -2943,24 +3015,21 @@
         function openAddModal() {
             document.getElementById('editIndex').value = -1;
             document.getElementById('modalTitle').textContent = '添加房源';
-            poiSearchManuallyEdited = false;
+            poiQueryLocked = false;
             document.getElementById('inputName').value = '';
-            document.getElementById('poiSearchInput').value = '';
             document.getElementById('inputDistrict').value = '';
             document.getElementById('inputPlate').value = '';
             document.getElementById('inputAddress').value = '';
-            document.getElementById('inputMetro').value = '';
+            setMetroFields('');
             setPropertyCoordsUI(null, null);
             document.getElementById('poiSearchResults').classList.remove('active');
             document.getElementById('pickerMapWrap').classList.remove('active');
-            document.getElementById('modalExtraDetails').open = false;
             document.getElementById('inputLayout').value = '';
             document.getElementById('inputArea').value = '';
             document.getElementById('inputPrice').value = '';
             document.getElementById('inputDealPrice').value = '';
             document.getElementById('inputFloor').value = '';
             document.getElementById('inputYearBuilt').value = '';
-            document.getElementById('inputPropertyType').value = '二手房';
             document.getElementById('inputTags').value = '';
             document.getElementById('inputNotes').value = '';
             document.getElementById('addModal').classList.add('active');
@@ -2971,24 +3040,21 @@
             if (!p) return;
             document.getElementById('editIndex').value = idx;
             document.getElementById('modalTitle').textContent = '编辑房源';
-            poiSearchManuallyEdited = true;
+            poiQueryLocked = true;
             document.getElementById('inputName').value = p.name;
-            document.getElementById('poiSearchInput').value = p.address || p.metro || p.name;
             document.getElementById('inputDistrict').value = p.district || '';
             document.getElementById('inputPlate').value = p.plate || '';
             document.getElementById('inputAddress').value = p.address || '';
-            document.getElementById('inputMetro').value = p.metro || '';
+            setMetroFields(p.metro || '');
             setPropertyCoordsUI(p.lng, p.lat);
             document.getElementById('poiSearchResults').classList.remove('active');
             document.getElementById('pickerMapWrap').classList.remove('active');
-            document.getElementById('modalExtraDetails').open = false;
             document.getElementById('inputLayout').value = p.layout || '';
             document.getElementById('inputArea').value = p.area || '';
             document.getElementById('inputPrice').value = p.price || '';
             document.getElementById('inputDealPrice').value = hasDealPrice(p) ? p.dealPrice : '';
             document.getElementById('inputFloor').value = p.floor || '';
             document.getElementById('inputYearBuilt').value = p.yearBuilt || '';
-            document.getElementById('inputPropertyType').value = p.propertyType || '二手房';
             document.getElementById('inputTags').value = (p.tags || []).join(', ');
             document.getElementById('inputNotes').value = p.notes || '';
             document.getElementById('addModal').classList.add('active');
@@ -3017,6 +3083,7 @@
             const tags = tagStr ? tagStr.split(/[,，]/).map((t) => t.trim()).filter(Boolean) : [];
             const lngVal = parseFloat(document.getElementById('inputLng').value);
             const latVal = parseFloat(document.getElementById('inputLat').value);
+            const yearBuilt = parseInt(document.getElementById('inputYearBuilt').value, 10) || null;
 
             const prop = {
                 name,
@@ -3030,9 +3097,9 @@
                 price,
                 dealPrice: dealParsed,
                 floor: document.getElementById('inputFloor').value.trim(),
-                metro: document.getElementById('inputMetro').value.trim(),
-                yearBuilt: parseInt(document.getElementById('inputYearBuilt').value, 10) || null,
-                propertyType: document.getElementById('inputPropertyType').value || '二手房',
+                metro: readMetroText(),
+                yearBuilt,
+                propertyType: inferPropertyType(yearBuilt),
                 tags,
                 notes: document.getElementById('inputNotes').value.trim()
             };
@@ -3055,7 +3122,7 @@
             renderAll();
             // 房源已落库。有高德 Key 时再补驾车/公共交通；地铁栏留空才覆盖，避免冲掉手填站名。
             if (saved.routesPending) {
-                refreshSingleDistance(saved.id, { includeMetro: !prop.metro, silent: true });
+                refreshSingleDistance(saved.id, { includeMetro: !readMetroText(), silent: true });
             }
         }
 
@@ -3142,12 +3209,6 @@
             calculate();
         })();
 
-        document.getElementById('poiSearchInput').addEventListener('input', function () {
-            poiSearchManuallyEdited = true;
-        });
-        document.getElementById('addModal').addEventListener('click', function (e) {
-            if (e.target === this) closeAddModal();
-        });
         document.getElementById('anchorModal').addEventListener('click', function (e) {
             if (e.target === this) closeAnchorModal();
         });
@@ -3168,7 +3229,7 @@
                 return;
             }
             if (e.key === 'Escape') {
-                closeAddModal();
+                if (document.getElementById('addModal').classList.contains('active')) return;
                 closeAnchorModal();
                 cancelMapPick();
                 clearSelectedMapProperty();

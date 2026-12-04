@@ -1,4 +1,5 @@
 const { resolvePlate, searchFallbackPlaces, haversineKm } = require('./nanjingPlates');
+const { searchCommunities, applyCommunityPlates } = require('./beike');
 
 const SEARCH_CACHE_TTL_MS = 10 * 60 * 1000;
 const SEARCH_CACHE_MAX = 200;
@@ -37,15 +38,42 @@ function parseLngLat(locationStr) {
   return { lng, lat };
 }
 
+const NANJING_DISTRICTS = new Set([
+  '玄武区', '秦淮区', '建邺区', '鼓楼区', '浦口区', '栖霞区',
+  '雨花台区', '江宁区', '六合区', '溧水区', '高淳区'
+]);
+
+function isNanjingPoi(poi, coords) {
+  if (!coords || !Number.isFinite(coords.lng) || !Number.isFinite(coords.lat)) return false;
+  const inBox = coords.lng >= 118.35 && coords.lng <= 119.25
+    && coords.lat >= 31.14 && coords.lat <= 32.62;
+  if (!inBox) return false;
+  const city = typeof poi.cityname === 'string' ? poi.cityname : '';
+  const adname = typeof poi.adname === 'string' ? poi.adname : '';
+  if (city && !city.includes('南京')) return false;
+  if (adname && !NANJING_DISTRICTS.has(adname)) return false;
+  return true;
+}
+
+function isResidentialPoi(type) {
+  return String(type || '').includes('住宅');
+}
+
 async function searchPOI(query) {
   const q = String(query || '').trim();
   if (!q) return { source: hasWebKey() ? 'amap' : 'offline', results: [] };
 
   const key = getWebKey();
   if (!key) {
+    let communities = [];
+    try {
+      communities = await searchCommunities(q);
+    } catch {
+      communities = [];
+    }
     return {
       source: 'offline',
-      results: searchFallbackPlaces(q)
+      results: applyCommunityPlates(searchFallbackPlaces(q), communities, q)
     };
   }
 
@@ -60,15 +88,18 @@ async function searchPOI(query) {
       keywords: q,
       city: '320100',
       citylimit: 'true',
-      offset: '10',
+      offset: '20',
       page: '1',
       extensions: 'all'
     });
-    const data = await fetchAmapJson(`https://restapi.amap.com/v3/place/text?${params.toString()}`);
+    const [data, communities] = await Promise.all([
+      fetchAmapJson(`https://restapi.amap.com/v3/place/text?${params.toString()}`),
+      searchCommunities(q).catch(() => [])
+    ]);
     const results = (data.pois || [])
       .map((poi) => {
         const coords = parseLngLat(poi.location);
-        if (!coords) return null;
+        if (!coords || !isNanjingPoi(poi, coords)) return null;
         const district = typeof poi.adname === 'string' ? poi.adname : '';
         const businessArea = typeof poi.business_area === 'string' ? poi.business_area : '';
         const addr = typeof poi.address === 'string' ? poi.address : '';
@@ -91,20 +122,29 @@ async function searchPOI(query) {
           source: 'amap'
         };
       })
-      .filter(Boolean);
+      .filter(Boolean)
+      .sort((a, b) => Number(isResidentialPoi(b.type)) - Number(isResidentialPoi(a.type)))
+      .slice(0, 8);
+    const placed = applyCommunityPlates(results, communities, q);
 
     if (searchCache.size >= SEARCH_CACHE_MAX) {
       const oldestKey = searchCache.keys().next().value;
       searchCache.delete(oldestKey);
     }
-    searchCache.set(q, { ts: Date.now(), results });
+    searchCache.set(q, { ts: Date.now(), results: placed });
 
-    return { source: 'amap', results };
+    return { source: 'amap', results: placed };
   } catch (err) {
+    let communities = [];
+    try {
+      communities = await searchCommunities(q);
+    } catch {
+      communities = [];
+    }
     return {
       source: 'offline-fallback',
       warning: err.message,
-      results: searchFallbackPlaces(q)
+      results: applyCommunityPlates(searchFallbackPlaces(q), communities, q)
     };
   }
 }
@@ -294,6 +334,24 @@ function formatWalkDistance(meters) {
   return `${Math.round(meters)}m`;
 }
 
+function isPlannedMetroAddress(rawAddress) {
+  const parts = String(rawAddress || '').split(/[;；,，]/).map((s) => s.trim()).filter(Boolean);
+  return parts.length > 0 && parts.every((s) => s.includes('规划') || s.includes('在建'));
+}
+
+async function searchMetroPois(key, lng, lat, radius) {
+  const aroundParams = new URLSearchParams({
+    key,
+    location: `${lng},${lat}`,
+    types: '150500',
+    radius: String(radius),
+    sortrule: 'distance',
+    offset: '20'
+  });
+  const data = await fetchAmapJson(`https://restapi.amap.com/v3/place/around?${aroundParams.toString()}`);
+  return (data.pois || []).filter((p) => p && typeof p.name === 'string' && typeof p.location === 'string');
+}
+
 async function findNearestMetro(lng, lat) {
   const numLng = Number(lng);
   const numLat = Number(lat);
@@ -303,19 +361,19 @@ async function findNearestMetro(lng, lat) {
   if (!key) return null;
 
   try {
-    const aroundParams = new URLSearchParams({
-      key,
-      location: `${numLng},${numLat}`,
-      types: '150500',
-      radius: '5000',
-      sortrule: 'distance',
-      offset: '10'
-    });
-    const data = await fetchAmapJson(`https://restapi.amap.com/v3/place/around?${aroundParams.toString()}`);
-    const pois = (data.pois || []).filter((p) => p && typeof p.name === 'string' && typeof p.location === 'string');
+    // 半径拉到 5km 时，高德会漏掉门口的规划站。上坊站距金茂悦约 700 米，5km 结果里却没有它。
+    const nearPois = await searchMetroPois(key, numLng, numLat, 2000);
+    let pois = nearPois;
+    let emptyText = '2km内暂无地铁站';
+    if (pois.length === 0) {
+      const farPois = await searchMetroPois(key, numLng, numLat, 5000);
+      const activePois = farPois.filter((p) => !isPlannedMetroAddress(p.address));
+      pois = activePois.length > 0 ? activePois : farPois;
+      emptyText = '5km内暂无已开通地铁站';
+    }
     if (pois.length === 0) {
       return {
-        text: '5km内暂无已开通地铁站',
+        text: emptyText,
         stationName: '',
         lines: '',
         straightM: null,
@@ -325,13 +383,12 @@ async function findNearestMetro(lng, lat) {
       };
     }
 
-    // 优先选已开通线路的最近点位（若全为规划线则保留最近）
-    const activePois = pois.filter((p) => {
-      const addr = typeof p.address === 'string' ? p.address : '';
-      return addr.split(/[;；]/).some((seg) => seg.trim() && !seg.includes('规划') && !seg.includes('在建'));
-    });
-    const target = activePois[0] || pois[0];
-    const lines = cleanMetroLines(target.address);
+    const target = pois[0];
+    const planned = isPlannedMetroAddress(target.address);
+    let lines = cleanMetroLines(target.address);
+    if (planned) {
+      lines = lines.replace(/[（(]?(规划|在建)[）)]?/g, '').trim();
+    }
     const { station, exit } = parseMetroStationName(target.name);
     const straightM = Number(target.distance) || null;
 
@@ -353,7 +410,7 @@ async function findNearestMetro(lng, lat) {
       // 超远距离等情况退回直线距离
     }
 
-    const stationLabel = `${lines ? lines + ' ' : ''}${station}${exit ? `(${exit})` : ''}`;
+    const stationLabel = `${lines ? lines + ' ' : ''}${station}${exit ? `(${exit})` : ''}${planned ? '（规划）' : ''}`;
     let distPart = '';
     if (Number.isFinite(walkingM)) {
       distPart = `步行约 ${formatWalkDistance(walkingM)}${Number.isFinite(walkingMin) ? ` (${walkingMin}分钟)` : ''}`;
@@ -384,5 +441,6 @@ module.exports = {
   computePropertyDistances,
   findNearestMetro,
   cleanMetroLines,
-  parseMetroStationName
+  parseMetroStationName,
+  isNanjingPoi
 };
