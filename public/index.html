@@ -1164,7 +1164,7 @@
                 <label>小区名称 *</label>
                 <div class="search-row">
                     <input type="text" id="inputName" placeholder="如：万科翡翠公园，或天元东路 211 号" oninput="schedulePropertyPoiSearch()" onkeydown="if(event.key==='Enter'){event.preventDefault();searchPropertyPoi();}">
-                    <button type="button" class="btn btn-sm" onclick="searchPropertyPoi()">🔍 定位</button>
+                    <button type="button" class="btn btn-sm" onclick="searchPropertyPoi({ autoApply: true, notify: true })">🔍 定位</button>
                     <button type="button" class="btn btn-sm" onclick="togglePickerMap()">🗺️ 点选</button>
                 </div>
                 <div class="search-results" id="poiSearchResults"></div>
@@ -1189,10 +1189,7 @@
             <div class="form-grid-2">
                 <div class="form-group">
                     <label>最近地铁站</label>
-                    <div class="search-row">
-                        <input type="text" id="inputMetro" placeholder="如：3号线 南京南站站(5号口)">
-                        <button type="button" class="btn btn-xs" onclick="autoFillNearestMetro(true)">🚇 自动算</button>
-                    </div>
+                    <input type="text" id="inputMetro" placeholder="如：3号线 南京南站站(5号口)">
                 </div>
                 <div class="form-group">
                     <label>步行距离 / 时间</label>
@@ -1204,10 +1201,7 @@
                     <span>详细地址</span>
                     <span id="coordBadge" style="font-weight:400;color:var(--text-muted);font-size:11px;">未定位</span>
                 </label>
-                <div class="search-row">
-                    <input type="text" id="inputAddress" placeholder="定位后自动填充，可手动补充">
-                    <button type="button" class="btn btn-xs" onclick="clearPropertyCoords()">清除坐标</button>
-                </div>
+                <input type="text" id="inputAddress" placeholder="定位后自动填充，可手动补充">
                 <input type="hidden" id="inputLng">
                 <input type="hidden" id="inputLat">
             </div>
@@ -2844,6 +2838,7 @@
                 pickerMap.setView(item.lng, item.lat, 15);
             }
             if (hasCoords) autoFillNearestMetro(false);
+            return hasCoords;
         }
 
         function splitMetroText(text) {
@@ -2890,11 +2885,6 @@
             document.getElementById('coordBadge').textContent = valid
                 ? `已定位 (${lng.toFixed(4)}, ${lat.toFixed(4)})`
                 : '未定位';
-        }
-
-        function clearPropertyCoords() {
-            setPropertyCoordsUI(null, null);
-            if (pickerMap) pickerMap.clearOverlays();
         }
 
         async function autoFillNearestMetro(showMsg = false) {
@@ -2968,7 +2958,7 @@
             });
         }
 
-        async function searchPropertyPoi({ autoApply = false } = {}) {
+        async function searchPropertyPoi({ autoApply = false, notify = false } = {}) {
             clearTimeout(poiSearchTimer);
             const q = (document.getElementById('inputName').value || '').trim();
             const box = document.getElementById('poiSearchResults');
@@ -2993,7 +2983,8 @@
             if (document.getElementById('inputName').value.trim() !== q) return;
             const best = autoApply ? chooseAutoPoi(res.results, q) : null;
             if (best) {
-                applyPoiSelection(best, q, { replaceName: false });
+                const located = applyPoiSelection(best, q, { replaceName: false });
+                if (notify && !located) showToast('高德没有返回坐标，只填了行政区和板块');
                 return;
             }
             if (!res.results || res.results.length === 0) {
@@ -3013,8 +3004,10 @@
                 el.onclick = () => {
                     const item = res.results[parseInt(el.dataset.idx, 10)];
                     poiQueryLocked = true;
-                    applyPoiSelection(item, q, { replaceName: true });
-                    showToast(`已定位：${formatPlaceBits(item.district, item.plate)}`);
+                    const located = applyPoiSelection(item, q, { replaceName: true });
+                    showToast(located
+                        ? `已定位：${formatPlaceBits(item.district, item.plate)}`
+                        : '高德没有返回坐标，只填了行政区和板块');
                 };
             });
         }

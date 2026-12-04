@@ -1,7 +1,15 @@
 const express = require('express');
 const cors = require('cors');
+const dns = require('dns');
 const fs = require('fs');
+const net = require('net');
 const path = require('path');
+
+// 容器没有 IPv6。Node 默认大约 250ms 就换地址，高德从这台机器握手更慢，会被当成失败。
+dns.setDefaultResultOrder('ipv4first');
+if (typeof net.setDefaultAutoSelectFamily === 'function') {
+  net.setDefaultAutoSelectFamily(false);
+}
 
 // 轻量加载项目根目录 .env（不覆盖外部已注入的环境变量，兼容直接 node 启动与 Docker）
 function loadEnvFile() {
