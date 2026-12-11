@@ -217,6 +217,30 @@ async function regeo(lng, lat) {
   }
 }
 
+function weekdayNineAm(now = new Date()) {
+  // 不传 date/time 时，高德按请求时刻筛班次。夜里保存会漏掉白天的公交。
+  // 固定南京时间的下一个工作日 09:00，各套房源才能横向比，也不随打开页面变化。
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    weekday: 'short'
+  }).formatToParts(now);
+  const get = (type) => parts.find((part) => part.type === type).value;
+  let year = Number(get('year'));
+  let month = Number(get('month'));
+  let day = Number(get('day'));
+  const extra = get('weekday') === 'Sat' ? 2 : get('weekday') === 'Sun' ? 1 : 0;
+  if (extra) {
+    const shifted = new Date(Date.UTC(year, month - 1, day + extra));
+    year = shifted.getUTCFullYear();
+    month = shifted.getUTCMonth() + 1;
+    day = shifted.getUTCDate();
+  }
+  return { date: `${year}-${month}-${day}`, time: '09:00' };
+}
+
 async function calcRouteMetrics(originLng, originLat, destLng, destLat, includeRoutes = true) {
   const straightKm = haversineKm(originLat, originLng, destLat, destLng);
   const base = {
@@ -258,13 +282,16 @@ async function calcRouteMetrics(originLng, originLat, destLng, destLat, includeR
   await sleep(180);
 
   try {
+    const departure = weekdayNineAm();
     const transitParams = new URLSearchParams({
       key,
       origin,
       destination,
       city: '025',
       cityd: '025',
-      strategy: '0'
+      strategy: '0',
+      date: departure.date,
+      time: departure.time
     });
     const transitData = await fetchAmapJson(`https://restapi.amap.com/v3/direction/transit/integrated?${transitParams.toString()}`);
     const transit0 = transitData.route?.transits?.[0];
@@ -448,5 +475,6 @@ module.exports = {
   findNearestMetro,
   cleanMetroLines,
   parseMetroStationName,
-  isNanjingPoi
+  isNanjingPoi,
+  weekdayNineAm
 };

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { resolvePlate, searchFallbackPlaces, haversineKm } = require('../server/nanjingPlates');
-const { cleanMetroLines, parseMetroStationName, isNanjingPoi } = require('../server/amap');
+const { cleanMetroLines, parseMetroStationName, isNanjingPoi, weekdayNineAm } = require('../server/amap');
 
 test('resolvePlate classifies Jiangning core coordinates accurately', () => {
   // 万科翡翠公园坐标 -> 江宁区 · 九龙湖
@@ -80,4 +80,10 @@ test('metro parsing filters out planned lines and normalizes exit names', () => 
   assert.equal(cleanMetroLines('3号线;5号线'), '3号线/5号线');
   assert.deepEqual(parseMetroStationName('九龙湖地铁站2号口'), { station: '九龙湖站', exit: '2号口' });
   assert.deepEqual(parseMetroStationName('诚信大道(地铁站)'), { station: '诚信大道站', exit: '' });
+});
+
+test('transit departure is the next Nanjing weekday at 09:00', () => {
+  assert.deepEqual(weekdayNineAm(new Date('2026-12-11T23:30:00+08:00')), { date: '2026-12-11', time: '09:00' });
+  assert.deepEqual(weekdayNineAm(new Date('2026-12-12T15:00:00+08:00')), { date: '2026-12-14', time: '09:00' });
+  assert.deepEqual(weekdayNineAm(new Date('2026-12-13T09:00:00+08:00')), { date: '2026-12-14', time: '09:00' });
 });
