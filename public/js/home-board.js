@@ -103,11 +103,8 @@
     const p = homeData.profile;
     const s = homeData.summary || {};
     const cfg = getLoanConfig();
-    const loanTotalWan = Math.max(0, Math.round((cfg.fixedPriceWan - cfg.downPaymentWan) * 100) / 100);
-    const stages = homeData.meta?.stages || [];
     const linkedProp = getLinkedProperty(state);
     const locatedAnchors = anchors.filter((a) => Number.isFinite(a.lng) && Number.isFinite(a.lat));
-    const currentStageIdx = stages.indexOf(p.stage);
     const photos = linkedProp?.photos || [];
 
     const commuteHtml = linkedProp && locatedAnchors.length
@@ -117,6 +114,10 @@
         }).join('')
       : '';
 
+    const areaDetail = p.innerArea
+      ? `${p.area}㎡ (套内约 ${p.innerArea}㎡${s.efficiencyPct ? ` · 得房率 ${s.efficiencyPct}%` : ''})`
+      : `${p.area}㎡`;
+
     heroWrap.innerHTML = `
       <div class="home-hero-card">
         <div class="home-hero-head">
@@ -125,43 +126,14 @@
             <h2 class="home-hero-title">${escapeText(p.communityName)} · ${escapeText(p.unitCode)}</h2>
             <div class="card-badges" style="margin-top:8px;">
               <span class="pill sage">${escapeText(p.deliveryStatus || '一手精装现房')}</span>
-              <span class="pill">${escapeText(p.floorLabel || '2层')} · ${escapeText(p.layout)} · ${p.area}㎡</span>
+              <span class="pill">${escapeText(p.floorLabel || '2层')} · ${escapeText(p.layout)} · ${escapeText(areaDetail)}</span>
               ${linkedProp?.plate ? `<span class="pill slate">${escapeText(linkedProp.district ? `${linkedProp.district} · ` : '')}${escapeText(linkedProp.plate)}板块</span>` : ''}
-              <span class="pill amber">当前状态：${escapeText(p.stage)}</span>
             </div>
           </div>
           <div class="home-hero-actions">
             ${linkedProp ? `<button type="button" class="btn btn-sm" onclick="HomeBoard.focusHomeOnMap()">🗺️ 地图通勤</button>` : ''}
             ${linkedProp ? `<button type="button" class="btn btn-sm" onclick="${photos.length ? `openPhotoLightbox(${linkedProp.id}, 0)` : `triggerPhotoUpload(${linkedProp.id})`}">📷 实拍 (${photos.length})</button>` : ''}
             <button type="button" class="btn btn-sm" onclick="HomeBoard.openProfileModal()">✏️ 编辑档案</button>
-          </div>
-        </div>
-
-        <div class="stage-stepper" title="点击切换当前办理进度">
-          ${stages.map((st, idx) => {
-            const cls = idx < currentStageIdx ? 'done' : (idx === currentStageIdx ? 'current' : '');
-            return `<button type="button" class="stage-step ${cls}" onclick="HomeBoard.updateStage('${escapeText(st)}')">
-              <span class="stage-dot">${idx < currentStageIdx ? '✓' : idx + 1}</span>
-              <span>${escapeText(st)}</span>
-            </button>`;
-          }).join('')}
-        </div>
-
-        <div class="home-kpi-grid home-kpi-grid-3">
-          <div class="home-kpi-card accent">
-            <div class="metric-label">固定房屋总价（纯住宅按揭口径）</div>
-            <div class="home-kpi-val" style="color:var(--terracotta);">${fmtWan(cfg.fixedPriceWan)}<span>万</span></div>
-            <div class="metric-sub">${s.bareUnitPriceYuan ? `建面均价 ${fmtYuan(s.bareUnitPriceYuan)} 元/㎡` : ''} · 面积 ${p.area}㎡</div>
-          </div>
-          <div class="home-kpi-card">
-            <div class="metric-label">当前试算首付 / 贷款总额</div>
-            <div class="home-kpi-val" id="heroLoanSplitVal">${fmtWan(cfg.downPaymentWan)}<span>万首付</span></div>
-            <div class="metric-sub" id="heroLoanSplitSub">待贷款 ${fmtWan(loanTotalWan)} 万（首付占比 ${cfg.fixedPriceWan > 0 ? ((cfg.downPaymentWan / cfg.fixedPriceWan) * 100).toFixed(1) : 0}%）</div>
-          </div>
-          <div class="home-kpi-card">
-            <div class="metric-label">房款定金 / 套内估测</div>
-            <div class="home-kpi-val" style="color:var(--sage);">${fmtWan(p.houseDepositWan)}<span>万已定</span></div>
-            <div class="metric-sub">套内约 ${p.innerArea || '—'}㎡${s.efficiencyPct ? `（得房率 ${s.efficiencyPct}%）` : ''}</div>
           </div>
         </div>
 
@@ -456,11 +428,6 @@
     if (loanSummaryEl) {
       loanSummaryEl.innerHTML = `当前首付 <strong>${fmtWan(ev.downPaymentWan)}W</strong>（${ev.downRatioPct}%）→ 需贷款 <strong>${fmtWan(ev.totalLoanWan)}W</strong>${ev.downTooLow ? ` <span style="color:var(--brick);font-weight:700;">⚠️ 低于15%最低首付(${ev.minDownWan}W)</span>` : ''}`;
     }
-
-    const heroSplitVal = document.getElementById('heroLoanSplitVal');
-    const heroSplitSub = document.getElementById('heroLoanSplitSub');
-    if (heroSplitVal) heroSplitVal.innerHTML = `${fmtWan(ev.downPaymentWan)}<span>万首付</span>`;
-    if (heroSplitSub) heroSplitSub.textContent = `待贷款 ${fmtWan(ev.totalLoanWan)} 万（首付占比 ${ev.downRatioPct}%）`;
 
     const incomeStrip = document.getElementById('advIncomeStrip');
     if (incomeStrip) {

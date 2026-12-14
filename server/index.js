@@ -52,8 +52,14 @@ function createApp() {
   app.use(cors({ origin: process.env.ALLOWED_ORIGIN || '*' }));
   app.use(express.json({ limit: '5mb' }));
 
-  // Static files
-  app.use(express.static(path.join(__dirname, '..', 'public')));
+  // Static files: JS/CSS/HTML 每次均需与服务端校验，避免 CDN 或浏览器长缓存造成脚本版本错位
+  app.use(express.static(path.join(__dirname, '..', 'public'), {
+    setHeaders(res, filePath) {
+      if (/\.(html|js|css)$/i.test(filePath)) {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      }
+    }
+  }));
 
   // API routes
   app.use('/api/properties', require('./routes/properties'));
