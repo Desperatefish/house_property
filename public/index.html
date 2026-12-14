@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>买房决策看板 · 南京</title>
-    <meta name="description" content="南京买房决策看板，预算边界、双视图房源筛选、横排PK、地图片区通勤与南京政策测算">
+    <title>新家贷款与通勤看板</title>
+    <meta name="description" content="215W 极简新家贷款与通勤决策看板：可调首付、公积金基数与税后工资对比最划算贷款方案">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="买房看板">
+    <meta name="apple-mobile-web-app-title" content="新家看板">
     <meta name="theme-color" id="metaThemeColor" content="#f6f5f0">
     <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
     <style>
@@ -898,11 +898,348 @@
             background: var(--bg-surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-md);
         }
 
+        /* ===== Home Settlement & Renovation Board ===== */
+        .home-hero-card {
+            background: var(--bg-highlight-card);
+            border: 1px solid var(--sage-border);
+            border-radius: var(--radius-lg);
+            padding: 20px 22px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .home-hero-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .home-hero-kicker {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--sage);
+            letter-spacing: 0.3px;
+        }
+        .home-hero-title {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 3px;
+            line-height: 1.3;
+        }
+        .home-hero-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .stage-stepper {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding: 8px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hair);
+            border-radius: var(--radius-md);
+        }
+        .stage-step {
+            border: 1px solid var(--border-hair);
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            padding: 6px 10px;
+            border-radius: 100px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .stage-step:hover { border-color: var(--sage-border); color: var(--text-primary); }
+        .stage-step.done {
+            background: var(--sage-soft);
+            border-color: var(--sage-border);
+            color: var(--sage);
+        }
+        .stage-step.current {
+            background: var(--sage);
+            border-color: var(--sage);
+            color: #fff;
+            font-weight: 600;
+        }
+        .stage-dot {
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(127, 127, 127, 0.16);
+        }
+        .stage-step.current .stage-dot { background: rgba(255, 255, 255, 0.25); }
+        .home-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .home-kpi-grid-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .home-kpi-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hair);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+        }
+        .home-kpi-card.accent {
+            background: var(--terracotta-soft);
+            border-color: var(--terracotta-border);
+        }
+        .home-kpi-val {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.25;
+            margin: 3px 0;
+        }
+        .home-kpi-val span { font-size: 12px; font-weight: 500; margin-left: 2px; }
+        .home-commute-box {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 10px 12px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hair);
+            border-radius: var(--radius-sm);
+        }
+        .home-note-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-hair);
+        }
+
+        .home-section-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hair);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-xs);
+            min-width: 0;
+            max-width: 100%;
+        }
+        .home-section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .advisor-layout {
+            display: grid;
+            grid-template-columns: 430px minmax(0, 1fr);
+            gap: 16px;
+            align-items: start;
+        }
+        #advisorOutputContainer {
+            min-width: 0;
+            max-width: 100%;
+        }
+        .advisor-fixed-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: var(--terracotta-soft);
+            border: 1px solid var(--terracotta-border);
+            font-size: 12px;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+        .advisor-block-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin: 12px 0 8px;
+        }
+        .quick-down-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 6px;
+        }
+        .advisor-person-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        .advisor-person-box {
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-hair);
+            transition: opacity 0.2s ease;
+        }
+        .advisor-person-box .form-group { margin-bottom: 8px; }
+        .advisor-person-box .form-group:last-child { margin-bottom: 0; }
+        .advisor-person-head {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        .advisor-income-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            margin-top: 10px;
+            padding: 9px 12px;
+            border-radius: var(--radius-sm);
+            background: var(--sage-soft);
+            border: 1px solid var(--sage-border);
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .advisor-results-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+        }
+        .advisor-winner-card {
+            background: var(--bg-highlight-card);
+            border: 1px solid var(--sage-border);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-sm);
+        }
+        .advisor-winner-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .advisor-winner-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 3px;
+        }
+        .advisor-winner-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 9px;
+            margin-bottom: 12px;
+        }
+        .advisor-mini-kpi {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hair);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+        }
+        .advisor-mini-kpi.highlight {
+            border-color: var(--sage-border);
+        }
+        .advisor-mini-val {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.25;
+            margin: 3px 0;
+        }
+        .advisor-mini-val span { font-size: 11.5px; font-weight: 500; margin-left: 2px; }
+        .advisor-reasons {
+            margin: 0;
+            padding-left: 18px;
+            font-size: 12.5px;
+            line-height: 1.65;
+            color: var(--text-primary);
+        }
+        .advisor-reasons li + li { margin-top: 4px; }
+        .advisor-footnote {
+            margin-top: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .advisor-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .advisor-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            min-width: 720px;
+        }
+        .advisor-table.compact { min-width: 580px; }
+        .advisor-table th, .advisor-table td {
+            padding: 10px 9px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-hair);
+            vertical-align: middle;
+        }
+        .advisor-table th {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            background: var(--bg-subtle);
+            white-space: nowrap;
+        }
+        .advisor-table tr.is-winner { background: var(--bg-pk-best); }
+        .archive-subbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 1120px) {
+            .advisor-layout { grid-template-columns: minmax(0, 1fr); }
+            .advisor-winner-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
         @media (max-width: 1024px) {
             #mapCanvas { height: clamp(460px, calc(100vh - 230px), 620px); }
             .calc-container { grid-template-columns: 1fr; }
+            .home-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .home-kpi-grid-3 { grid-template-columns: 1fr; }
         }
         @media (max-width: 640px) {
+            .home-hero-card { padding: 15px 14px; gap: 11px; }
+            .home-hero-title { font-size: 18px; }
+            .home-kpi-grid { grid-template-columns: 1fr; gap: 8px; }
+            .home-kpi-card { padding: 10px 11px; }
+            .home-kpi-val { font-size: 18px; }
+            .stage-stepper { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+            .stage-stepper::-webkit-scrollbar { display: none; }
+            .home-section-card { padding: 14px 12px; }
+            .advisor-winner-card { padding: 14px 12px; }
+            .advisor-winner-kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
+            .advisor-mini-val { font-size: 16px; }
+            .form-grid-3 { grid-template-columns: 1fr; gap: 0; }
             .app { padding: 0 10px calc(28px + env(safe-area-inset-bottom)); }
             .header { padding: 12px 0 10px; gap: 8px; }
             .header h1 { font-size: 18px; }
@@ -956,39 +1293,26 @@
             <div class="header-left">
                 <div class="logo">🏠</div>
                 <div>
-                    <h1>买房决策看板</h1>
-                    <div class="header-subtitle">南京看房协作 · 挂牌/成交对比 · 地图通勤与实拍</div>
+                    <h1>新家 215W · 贷款与通勤看板</h1>
+                    <div class="header-subtitle">固定总价 215W · 婚后 100W 公积金组合贷决策与通勤总览</div>
                 </div>
             </div>
             <div class="header-actions">
                 <button class="btn" id="themeToggleBtn" onclick="toggleTheme()" title="切换白天/夜间皮肤">🌙 夜间</button>
-                <button class="btn btn-primary" onclick="openAddModal()">＋ 添加房源</button>
+                <button class="btn btn-primary" onclick="HomeBoard.openProfileModal()">✏️ 新家档案</button>
             </div>
         </header>
 
         <!-- Tabs -->
         <div class="tabs">
-            <button class="tab active" data-tab="properties" onclick="switchTab('properties')">🏘️ 房源</button>
-            <button class="tab" data-tab="map" onclick="switchTab('map')">🗺️ 地图</button>
-            <button class="tab" data-tab="compare" onclick="switchTab('compare')">⚖️ 横排 PK</button>
-            <button class="tab" data-tab="calculator" onclick="switchTab('calculator')">🧮 月供与政策</button>
+            <button class="tab active" data-tab="home" onclick="switchTab('home')">🏠 202贷款与新家</button>
+            <button class="tab" data-tab="map" onclick="switchTab('map')">🗺️ 周边与通勤</button>
         </div>
 
-        <!-- Tab: Properties -->
-        <div class="tab-content active" id="tab-properties">
-            <div class="prop-toolbar">
-                <input type="text" class="toolbar-search" id="propSearchInput" placeholder="🔍 搜小区、地铁站、片区、看房笔记…" oninput="renderProperties()">
-                <select class="toolbar-select" id="propPlateFilter" onchange="renderProperties()">
-                    <option value="">全部板块</option>
-                </select>
-                <button class="btn btn-sm" id="filterFavBtn" onclick="toggleQuickFilter('fav')">⭐ 收藏</button>
-                <select class="toolbar-select" id="sortSelect" onchange="renderProperties()"></select>
-                <div class="view-switch">
-                    <button id="viewCardsBtn" class="active" onclick="setPropertyView('cards')">🃏 卡片</button>
-                    <button id="viewListBtn" onclick="setPropertyView('list')">📋 清单</button>
-                </div>
-            </div>
-            <div id="propertyContainer"></div>
+        <!-- Tab: My New Home & 215W Loan Advisor -->
+        <div class="tab-content active" id="tab-home">
+            <div id="homeHeroContainer"></div>
+            <div id="homeLoanAdvisorContainer"></div>
         </div>
 
         <!-- Tab: Map -->
@@ -1004,14 +1328,6 @@
             <div class="map-canvas-wrap">
                 <div id="mapCanvas"></div>
                 <div class="map-floating-card" id="mapFloatingCard"></div>
-            </div>
-        </div>
-
-        <!-- Tab: Side-by-Side PK -->
-        <div class="tab-content" id="tab-compare">
-            <div class="pk-selector" id="pkSelector"></div>
-            <div class="pk-matrix-wrap">
-                <table class="pk-matrix" id="compareTable"></table>
             </div>
         </div>
 
@@ -1140,7 +1456,7 @@
                     <details class="calc-box">
                         <summary>📊 公积金缴存基数可贷测算（点击展开，按南京还贷能力公式）</summary>
                         <p style="font-size:11px;color:var(--text-muted);margin:8px 0 10px;">
-                            公式：<code>(本人基数 + 配偶基数) × 0.2 × 12 × 年限</code>，与政策上限、总价 80% 取最小值。
+                            公式：<code>(本人基数 + 配偶基数) × 0.45 × 12 × 年限</code>，与政策上限、总价 80% 取最小值。
                         </p>
                         <div class="form-grid-2">
                             <div class="form-group" style="margin-bottom:8px;">
@@ -1166,6 +1482,103 @@
             </div>
         </div>
 
+        <!-- Tab: Archive (Historical Candidates & PK) -->
+        <div class="tab-content" id="tab-archive">
+            <div class="archive-subbar">
+                <div class="view-switch" style="margin-left:0;">
+                    <button id="viewCardsBtn" class="active" onclick="setPropertyView('cards')">🃏 房源卡片</button>
+                    <button id="viewListBtn" onclick="setPropertyView('list')">📋 紧凑清单</button>
+                    <button id="viewPkBtn" onclick="setPropertyView('pk')">⚖️ 横排 PK</button>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" onclick="openAddModal()">＋ 添加历史/对比房源</button>
+            </div>
+            <div id="archiveListSection">
+                <div class="prop-toolbar">
+                    <input type="text" class="toolbar-search" id="propSearchInput" placeholder="🔍 搜小区、地铁站、片区、看房笔记…" oninput="renderProperties()">
+                    <select class="toolbar-select" id="propPlateFilter" onchange="renderProperties()">
+                        <option value="">全部板块</option>
+                    </select>
+                    <button class="btn btn-sm" id="filterFavBtn" onclick="toggleQuickFilter('fav')">⭐ 收藏</button>
+                    <select class="toolbar-select" id="sortSelect" onchange="renderProperties()"></select>
+                </div>
+                <div id="propertyContainer"></div>
+            </div>
+            <div id="archivePkSection" style="display:none;">
+                <div class="pk-selector" id="pkSelector"></div>
+                <div class="pk-matrix-wrap">
+                    <table class="pk-matrix" id="compareTable"></table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Home Profile Edit Modal -->
+    <div class="modal-overlay" id="homeProfileModal">
+        <div class="modal">
+            <div class="modal-head">
+                <h2>编辑新家核心档案</h2>
+                <button type="button" class="modal-close" onclick="HomeBoard.closeProfileModal()" aria-label="关闭">×</button>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label>小区名称</label>
+                    <input type="text" id="hpCommunity">
+                </div>
+                <div class="form-group">
+                    <label>房号 / 楼栋单元</label>
+                    <input type="text" id="hpUnitCode" placeholder="如：某幢某室">
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label>楼层</label>
+                    <input type="text" id="hpFloorLabel" placeholder="如：2层">
+                </div>
+                <div class="form-group">
+                    <label>户型</label>
+                    <input type="text" id="hpLayout" placeholder="如：3室2厅1卫">
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label>建筑面积（㎡）</label>
+                    <input type="number" id="hpArea" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>套内实测面积（㎡）</label>
+                    <input type="number" id="hpInnerArea" step="0.01">
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label>交付形态</label>
+                    <input type="text" id="hpDeliveryStatus" placeholder="一手精装现房">
+                </div>
+                <div class="form-group">
+                    <label>目标入住时间</label>
+                    <input type="text" id="hpTargetMoveIn" placeholder="如：2027年下半年">
+                </div>
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label>固定房屋总价（万元，按揭基数）</label>
+                    <input type="number" id="hpBareWan" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>已交房款定金（万元）</label>
+                    <input type="number" id="hpHouseDepWan" step="0.1">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>备忘录</label>
+                <textarea id="hpNotes" rows="3"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn" onclick="HomeBoard.closeProfileModal()">取消</button>
+                <button type="button" class="btn btn-primary" onclick="HomeBoard.saveProfileModal()">保存档案</button>
+            </div>
+        </div>
     </div>
 
     <!-- Add / Edit Property Modal -->
@@ -1349,6 +1762,7 @@
     <script src="/vendor/leaflet/leaflet.js"></script>
     <script src="/js/nanjing-policy.js"></script>
     <script src="/js/map-engine.js"></script>
+    <script src="/js/home-board.js"></script>
     <script>
         const {
             POLICY, getGjjPolicyRate, getGjjPolicyCap, calcGjjAbilityQuota,
@@ -1359,6 +1773,7 @@
         // ===== State =====
         let properties = [];
         let anchors = [];
+        let homeData = null;
         let mapConfig = { amapJsKey: '', amapJsSecurity: '', hasWebKey: false, plates: [] };
         let sdkMode = 'leaflet';
         let uiTheme = localStorage.getItem('uiTheme') === 'dark' ? 'dark' : 'light';
@@ -1367,6 +1782,7 @@
         let mainMap = null;
         let pickerMap = null;
         let selectedMapPropertyId = null;
+        let mapOnlyHome = true;
         let activePickAnchorId = null;
         let hasInitialMapFit = false;
         let unlocatedPopoverOpen = false;
@@ -1381,6 +1797,17 @@
         let pendingUploadPropertyId = null;
         const photoUploadStatus = {};
         let lightboxState = { propertyId: null, index: 0, zoomed: false };
+
+        window.__HOME_CTX__ = {
+            getState: () => ({ homeData, properties, anchors }),
+            setHomeData: (next) => { homeData = next; },
+            api: (path, opts) => api(path, opts),
+            showToast: (msg) => showToast(msg),
+            switchTab: (tabId) => switchTab(tabId),
+            getDistanceToAnchor: (p, a) => getDistanceToAnchor(p, a),
+            formatDistanceBrief: (m) => formatDistanceBrief(m),
+            selectMapProperty: (pid) => { selectedMapPropertyId = pid; }
+        };
 
         // ===== API Helpers =====
         const API = '/api';
@@ -1397,14 +1824,16 @@
 
         async function loadData() {
             try {
-                const [props, anc, cfg] = await Promise.all([
+                const [props, anc, cfg, home] = await Promise.all([
                     api('/properties'),
                     api('/anchors'),
-                    api('/map/config')
+                    api('/map/config'),
+                    api('/home')
                 ]);
                 properties = props;
                 anchors = anc;
                 mapConfig = cfg;
+                homeData = home;
                 populatePlateDatalist();
             } catch (err) {
                 console.error('加载数据失败:', err);
@@ -1514,11 +1943,20 @@
 
         // ===== Properties Toolbar, Cards & Compact List =====
         function setPropertyView(mode) {
-            propertyViewMode = mode;
-            localStorage.setItem('propertyViewMode', mode);
-            document.getElementById('viewCardsBtn').classList.toggle('active', mode === 'cards');
-            document.getElementById('viewListBtn').classList.toggle('active', mode === 'list');
-            renderProperties();
+            propertyViewMode = ['cards', 'list', 'pk'].includes(mode) ? mode : 'cards';
+            localStorage.setItem('propertyViewMode', propertyViewMode);
+            document.getElementById('viewCardsBtn')?.classList.toggle('active', propertyViewMode === 'cards');
+            document.getElementById('viewListBtn')?.classList.toggle('active', propertyViewMode === 'list');
+            document.getElementById('viewPkBtn')?.classList.toggle('active', propertyViewMode === 'pk');
+            const listSec = document.getElementById('archiveListSection');
+            const pkSec = document.getElementById('archivePkSection');
+            if (listSec) listSec.style.display = propertyViewMode === 'pk' ? 'none' : 'block';
+            if (pkSec) pkSec.style.display = propertyViewMode === 'pk' ? 'block' : 'none';
+            if (propertyViewMode === 'pk') {
+                renderCompare();
+            } else {
+                renderProperties();
+            }
         }
 
         function toggleQuickFilter(type) {
@@ -1590,10 +2028,22 @@
             renderCompare();
         }
 
+        function isPurchasedHomeProp(p) {
+            if (!p) return false;
+            const pid = homeData?.profile?.propertyId;
+            return (pid && p.id === pid) || (p.name || '').includes('嘉宏峰');
+        }
+
         function renderProperties() {
             populatePropertyFilters();
-            document.getElementById('viewCardsBtn').classList.toggle('active', propertyViewMode === 'cards');
-            document.getElementById('viewListBtn').classList.toggle('active', propertyViewMode === 'list');
+            document.getElementById('viewCardsBtn')?.classList.toggle('active', propertyViewMode === 'cards');
+            document.getElementById('viewListBtn')?.classList.toggle('active', propertyViewMode === 'list');
+            document.getElementById('viewPkBtn')?.classList.toggle('active', propertyViewMode === 'pk');
+            const listSec = document.getElementById('archiveListSection');
+            const pkSec = document.getElementById('archivePkSection');
+            if (listSec) listSec.style.display = propertyViewMode === 'pk' ? 'none' : 'block';
+            if (pkSec) pkSec.style.display = propertyViewMode === 'pk' ? 'block' : 'none';
+            if (propertyViewMode === 'pk') return;
 
             const favCount = properties.filter((p) => p.favorite).length;
             const favBtn = document.getElementById('filterFavBtn');
@@ -1739,6 +2189,7 @@
                         <div class="card-title-wrap">
                             <div class="card-name">${escapeHtml(p.name)}</div>
                             <div class="card-badges">
+                                ${isPurchasedHomeProp(p) ? '<span class="pill sage" style="font-weight:700;">🏠 已定新家</span>' : ''}
                                 ${(p.district || p.plate)
                                     ? `${p.district ? `<span class="pill">${escapeHtml(p.district)}</span>` : ''}${p.plate ? `<span class="pill sage">${escapeHtml(p.plate)}板块</span>` : ''}`
                                     : `<span class="pill amber" onclick="editProperty(${i}, true)">📍 待定位</span>`}
@@ -1917,6 +2368,7 @@
 
             delete photoUploadStatus[propId];
             renderProperties();
+            if (window.HomeBoard) HomeBoard.renderHomeOverview();
             if (document.getElementById('tab-map')?.classList.contains('active')) renderMapFloatingCard();
             if (lightboxState.propertyId === propId && okCount > 0) {
                 lightboxState.index = Math.max(0, (prop.photos || []).length - 1);
@@ -1997,6 +2449,7 @@
                 const updated = await api(`/photos/${photo.id}`, { method: 'PATCH', body: { caption } });
                 photo.caption = updated.caption;
                 renderProperties();
+                if (window.HomeBoard) HomeBoard.renderHomeOverview();
                 showToast('✅ 已更新照片备注');
             } catch (err) {
                 showToast('⚠️ 保存备注失败: ' + err.message);
@@ -2013,6 +2466,7 @@
                 await api(`/photos/${photo.id}`, { method: 'DELETE' });
                 photos.splice(lightboxState.index, 1);
                 renderProperties();
+                if (window.HomeBoard) HomeBoard.renderHomeOverview();
                 if (document.getElementById('tab-map')?.classList.contains('active')) renderMapFloatingCard();
                 if (photos.length === 0) {
                     closePhotoLightbox();
@@ -2412,34 +2866,15 @@
 
             const actionsBar = document.getElementById('mapActionsBar');
             if (!actionsBar) return;
-            const unlocated = properties.filter((p) => !Number.isFinite(p.lng) || !Number.isFinite(p.lat));
-            if (unlocated.length === 0) unlocatedPopoverOpen = false;
             const paletteLabel = uiTheme === 'dark'
                 ? (darkMapStyle === 'darkblue' ? '切幻影黑' : '切极夜蓝')
                 : (lightMapStyle === 'fresh' ? '切标准地图' : '切清新浅色');
 
             actionsBar.innerHTML = `
-                ${unlocated.length > 0 ? `
-                    <div class="map-unlocated-wrap">
-                        <button class="btn btn-sm" style="border-color:var(--amber-border);color:var(--amber);background:var(--amber-soft);" onclick="toggleUnlocatedPopover(event)">📌 待定位 ${unlocated.length}</button>
-                        <div class="map-unlocated-popover ${unlocatedPopoverOpen ? 'active' : ''}" id="mapUnlocatedPopover">
-                            <div style="font-size:12px;font-weight:600;color:var(--text-primary);">以下 ${unlocated.length} 套尚未标上地图</div>
-                            <div class="unlocated-list">
-                                ${unlocated.map((p) => {
-                                    const idx = properties.findIndex((x) => x.id === p.id);
-                                    return `<div class="unlocated-item">
-                                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name)}</span>
-                                        <button class="btn btn-xs" onclick="openUnlocatedProperty(${idx})">📍 定位</button>
-                                    </div>`;
-                                }).join('')}
-                            </div>
-                        </div>
-                    </div>
-                ` : ''}
-                <button class="btn btn-sm" onclick="focusMapProperties()" title="聚焦候选房源所在片区">🎯 聚焦房源</button>
-                <button class="btn btn-sm" onclick="focusMapAll()" title="缩放到包含全部常用地点的全城视角">🗺️ 看全城</button>
+                <button class="btn btn-sm" onclick="focusMapProperties()" title="聚焦嘉宏峰 202 位置">🎯 聚焦新家</button>
+                <button class="btn btn-sm" onclick="focusMapAll()" title="缩放到包含新家与全部常用地点的全城视角">🗺️ 看全城</button>
                 ${sdkMode === 'amap' ? `<button class="btn btn-sm" onclick="toggleMapPalette()">🎨 ${paletteLabel}</button>` : ''}
-                <button class="btn btn-sm" onclick="refreshAllDistances()" title="刷新所有房源的驾车与公共交通耗时">🔄 刷新通勤</button>
+                <button class="btn btn-sm" onclick="refreshAllDistances()" title="刷新新家到各常用地点的驾车与公共交通耗时">🔄 刷新通勤</button>
                 <button class="btn btn-sm btn-primary" onclick="openAnchorModal()">＋ 锚点</button>
             `;
         }
@@ -2456,15 +2891,34 @@
             editProperty(idx, true);
         }
 
+        function toggleMapHomeFilter() {
+            mapOnlyHome = !mapOnlyHome;
+            renderMapStatusAndAnchors();
+            renderMainMapOverlays();
+            if (mapOnlyHome) {
+                const homeProp = HomeBoard?.getLinkedProperty({ homeData, properties });
+                if (homeProp) {
+                    selectedMapPropertyId = homeProp.id;
+                    renderMapFloatingCard();
+                    renderMainMapOverlays();
+                }
+            }
+        }
+
         function clearSelectedMapProperty() {
             selectedMapPropertyId = null;
             renderMapFloatingCard();
             renderMainMapOverlays();
         }
 
+        function getMapVisibleProps() {
+            const allLocated = properties.filter((p) => Number.isFinite(p.lng) && Number.isFinite(p.lat));
+            return mapOnlyHome ? allLocated.filter((p) => isPurchasedHomeProp(p)) : allLocated;
+        }
+
         function focusMapProperties() {
             if (!mainMap) return;
-            const locatedProps = properties.filter((p) => Number.isFinite(p.lng) && Number.isFinite(p.lat));
+            const locatedProps = getMapVisibleProps();
             if (locatedProps.length > 0) {
                 mainMap.fitPoints(locatedProps, 13);
             } else {
@@ -2476,7 +2930,7 @@
             if (!mainMap) return;
             const pts = [
                 ...anchors.filter((a) => Number.isFinite(a.lng) && Number.isFinite(a.lat)).map((a) => ({ lng: a.lng, lat: a.lat })),
-                ...properties.filter((p) => Number.isFinite(p.lng) && Number.isFinite(p.lat)).map((p) => ({ lng: p.lng, lat: p.lat }))
+                ...getMapVisibleProps().map((p) => ({ lng: p.lng, lat: p.lat }))
             ];
             if (pts.length > 0) mainMap.fitPoints(pts, 13);
         }
@@ -2521,7 +2975,6 @@
                     }).join('') : '<div style="color:var(--text-muted)">请先给上方常用地点设置位置</div>'}
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                    <button class="btn btn-xs btn-primary" onclick="calcProperty(${idx})">🧮 带入算月供</button>
                     <button class="btn btn-xs" onclick="editProperty(${idx}, true)">✏️ 调定位</button>
                     <button class="btn btn-xs" onclick="refreshSingleDistance(${prop.id})">🔄 刷新通勤</button>
                     <button class="btn btn-xs" onclick="${(prop.photos && prop.photos.length) ? `openPhotoLightbox(${prop.id}, 0)` : `triggerPhotoUpload(${prop.id})`}">${(prop.photos && prop.photos.length) ? `📷 实拍(${prop.photos.length})` : '📷 传照片'}</button>
@@ -2562,13 +3015,15 @@
                 });
             });
 
-            const locatedProps = properties.filter((p) => Number.isFinite(p.lng) && Number.isFinite(p.lat));
+            const allLocated = properties.filter((p) => Number.isFinite(p.lng) && Number.isFinite(p.lat));
+            const locatedProps = mapOnlyHome ? allLocated.filter((p) => isPurchasedHomeProp(p)) : allLocated;
             locatedProps.forEach((p) => {
                 const isSelected = p.id === selectedMapPropertyId;
-                const cls = `map-prop-pin ${p.favorite ? 'fav' : ''} ${isSelected ? 'selected' : ''}`;
+                const isHome = isPurchasedHomeProp(p);
+                const cls = `map-prop-pin ${(p.favorite || isHome) ? 'fav' : ''} ${isSelected ? 'selected' : ''}`;
                 mainMap.addHtmlMarker({
-                    lng: p.lng, lat: p.lat, zIndex: isSelected ? 50 : 20,
-                    html: `<div class="${cls}">${escapeHtml(p.name)} · ${hasDealPrice(p) ? `成交${formatPriceShort(p.dealPrice)}万` : `${formatPriceShort(p.price)}万`}</div>`,
+                    lng: p.lng, lat: p.lat, zIndex: isSelected ? 50 : (isHome ? 35 : 20),
+                    html: `<div class="${cls}">${isHome ? '🏠 ' : ''}${escapeHtml(p.name)} · ${hasDealPrice(p) ? `成交${formatPriceShort(p.dealPrice)}万` : `${formatPriceShort(p.price)}万`}</div>`,
                     onClick: () => {
                         selectedMapPropertyId = p.id;
                         renderMainMapOverlays();
@@ -3143,13 +3598,21 @@
         // ===== Tabs =====
         function switchTab(tabId) {
             document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
-            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            document.querySelector(`[data-tab="${tabId}"]`)?.classList.add('active');
             document.querySelectorAll('.tab-content').forEach((tc) => tc.classList.remove('active'));
-            document.getElementById(`tab-${tabId}`).classList.add('active');
+            document.getElementById(`tab-${tabId}`)?.classList.add('active');
 
-            if (tabId === 'compare') renderCompare();
+            if (tabId === 'home' && window.HomeBoard) HomeBoard.renderHomeOverview();
+            if (tabId === 'archive') {
+                if (propertyViewMode === 'pk') renderCompare();
+                else renderProperties();
+            }
             if (tabId === 'calculator') calculate();
             if (tabId === 'map') {
+                if (!selectedMapPropertyId && window.HomeBoard) {
+                    const hp = HomeBoard.getLinkedProperty({ homeData, properties });
+                    if (hp) selectedMapPropertyId = hp.id;
+                }
                 renderMapStatusAndAnchors();
                 renderMapFloatingCard();
                 initMainMapIfNeeded();
@@ -3167,6 +3630,9 @@
 
         // ===== Render All =====
         function renderAll() {
+            if (window.HomeBoard) {
+                HomeBoard.renderHomeOverview();
+            }
             renderProperties();
             renderCompare();
             if (document.getElementById('tab-map')?.classList.contains('active')) {
@@ -3226,6 +3692,9 @@
         document.getElementById('anchorModal').addEventListener('click', function (e) {
             if (e.target === this) closeAnchorModal();
         });
+        document.getElementById('homeProfileModal')?.addEventListener('click', function (e) {
+            if (e.target === this && window.HomeBoard) HomeBoard.closeProfileModal();
+        });
         document.addEventListener('click', function (e) {
             if (unlocatedPopoverOpen && !e.target.closest('.map-unlocated-wrap')) {
                 unlocatedPopoverOpen = false;
@@ -3245,6 +3714,9 @@
             if (e.key === 'Escape') {
                 if (document.getElementById('addModal').classList.contains('active')) return;
                 closeAnchorModal();
+                if (window.HomeBoard) {
+                    HomeBoard.closeProfileModal();
+                }
                 cancelMapPick();
                 clearSelectedMapProperty();
                 unlocatedPopoverOpen = false;

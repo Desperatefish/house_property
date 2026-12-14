@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     一键部署买房决策看板到甲骨文云服务器
 .DESCRIPTION
@@ -21,7 +21,11 @@ $ErrorActionPreference = "Stop"
 
 # ── 配置 ──────────────────────────────────────────────
 $SERVER     = "ubuntu@217.142.237.36"
-$SSH_KEY    = "$HOME\OneDrive\oracle\ssh-key-2C12G.key"
+$SSH_KEY    = "$HOME\OneDrive\AGI\oracle\ssh-key-2C12G.key"
+if (-not (Test-Path $SSH_KEY)) {
+    $fallbackKey = "$HOME\OneDrive\oracle\ssh-key-2C12G.key"
+    if (Test-Path $fallbackKey) { $SSH_KEY = $fallbackKey }
+}
 $REMOTE_DIR = "/home/ubuntu/house_property"  # 和你另一个项目保持在 ubuntu 用户的 home 目录下
 
 # SSH 命令封装

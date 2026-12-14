@@ -34,8 +34,16 @@ function loadEnvFile() {
 
 loadEnvFile();
 
-const { db, rowToAnchor, getPhotosMap } = require('./db');
+const {
+  db,
+  rowToAnchor,
+  getPhotosMap,
+  rowToHomeProfile,
+  rowToHomeTask,
+  rowToHomeExpense
+} = require('./db');
 const { mapRouter, anchorsRouter } = require('./routes/map');
+const { homeRouter } = require('./routes/home');
 
 function createApp() {
   const app = express();
@@ -49,6 +57,7 @@ function createApp() {
 
   // API routes
   app.use('/api/properties', require('./routes/properties'));
+  app.use('/api/home', homeRouter);
   app.use('/api/map', mapRouter);
   app.use('/api/anchors', anchorsRouter);
   app.use('/api', require('./routes/photos'));
@@ -61,10 +70,18 @@ function createApp() {
       .all()
       .map((p) => ({ ...p, photos: photosMap.get(p.id) || [] }));
     const anchors = db.prepare('SELECT * FROM anchors ORDER BY sort_order, id').all().map(rowToAnchor);
+    const homeProfile = rowToHomeProfile(db.prepare('SELECT * FROM home_profile WHERE id = 1').get());
+    const homeTasks = db.prepare('SELECT * FROM home_tasks ORDER BY phase ASC, sort_order ASC, id ASC').all().map(rowToHomeTask);
+    const homeExpenses = db.prepare('SELECT * FROM home_expenses ORDER BY id ASC').all().map(rowToHomeExpense);
 
     res.json({
       properties,
       anchors,
+      home: {
+        profile: homeProfile,
+        tasks: homeTasks,
+        expenses: homeExpenses
+      },
       exportedAt: new Date().toISOString()
     });
   });
@@ -172,6 +189,79 @@ function createApp() {
           });
         }
 
+        if (data.home && typeof data.home === 'object') {
+          if (data.home.profile) {
+            const hp = data.home.profile;
+            const linkedRow = db.prepare("SELECT id FROM properties WHERE name LIKE '%嘉宏峰%' ORDER BY id LIMIT 1").get();
+            const linkedId = linkedRow ? linkedRow.id : null;
+            db.prepare('DELETE FROM home_profile').run();
+            db.prepare(`
+              INSERT INTO home_profile (
+                id, property_id, community_name, unit_code, floor_label, area, inner_area,
+                layout, delivery_status, stage, total_package_wan, bare_price_wan,
+                parking_price_wan, soft_pack_price_wan, house_deposit_wan, parking_deposit_wan,
+                down_payment_wan, parking_code, parking_type, parking_location_note,
+                ev_charger_ok, parking_fee_note, target_move_in, notes, loan_config_json
+              ) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `).run(
+              linkedId,
+              hp.communityName || '香港嘉华·嘉宏峰',
+              hp.unitCode || '',
+              hp.floorLabel || '',
+              Number(hp.area) || 0,
+              Number(hp.innerArea) || 0,
+              hp.layout || '',
+              hp.deliveryStatus || '',
+              hp.stage || '已付定金',
+              Number(hp.totalPackageWan) || 0,
+              Number(hp.barePriceWan) || 0,
+              Number(hp.parkingPriceWan) || 0,
+              Number(hp.softPackPriceWan) || 0,
+              Number(hp.houseDepositWan) || 0,
+              Number(hp.parkingDepositWan) || 0,
+              Number(hp.downPaymentWan) || 0,
+              hp.parkingCode || '',
+              hp.parkingType || '',
+              hp.parkingLocationNote || '',
+              hp.evChargerOk || '待确认',
+              hp.parkingFeeNote || '',
+              hp.targetMoveIn || '',
+              hp.notes || '',
+              JSON.stringify(hp.loanConfig || {})
+            );
+          }
+
+          if (Array.isArray(data.home.tasks)) {
+            db.exec('DELETE FROM home_tasks');
+            const insTask = db.prepare(`
+              INSERT INTO home_tasks (phase, category, title, priority, done, notes, sort_order)
+              VALUES (?, ?, ?, ?, ?, ?, ?)
+            `);
+            data.home.tasks.forEach((t, idx) => {
+              if (!t || !t.title) return;
+              insTask.run(t.phase || '1_contract', t.category || '', t.title, t.priority || 'normal', t.done ? 1 : 0, t.notes || '', t.sortOrder ?? idx);
+            });
+          }
+
+          if (Array.isArray(data.home.expenses)) {
+            db.exec('DELETE FROM home_expenses');
+            const insExp = db.prepare(`
+              INSERT INTO home_expenses (bucket, name, spec, contract_amount, market_value, actual_paid, status, notes)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `);
+            data.home.expenses.forEach((e) => {
+              if (!e || !e.name) return;
+              insExp.run(e.bucket || 'renovation', e.name, e.spec || '', Number(e.contractAmount) || 0, Number(e.marketValue) || 0, Number(e.actualPaid) || 0, e.status || 'planned', e.notes || '');
+            });
+          }
+        } else {
+          // 旧备份导入后若新家尚无关联房源，尝试按名称自动关联一次
+          const linkedRow = db.prepare("SELECT id FROM properties WHERE name LIKE '%嘉宏峰%' ORDER BY id LIMIT 1").get();
+          if (linkedRow) {
+            db.prepare('UPDATE home_profile SET property_id = COALESCE(property_id, ?) WHERE id = 1').run(linkedRow.id);
+          }
+        }
+
       });
 
       runImport();
@@ -190,11 +280,11 @@ function createApp() {
   return app;
 }
 
-if (require.main === module) {
+  if (require.main === module) {
   const app = createApp();
   const PORT = process.env.PORT || 3000;
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🏠 买房决策看板运行在 http://0.0.0.0:${PORT}`);
+    console.log(`🏠 嘉宏峰 202 安家看板运行在 http://0.0.0.0:${PORT}`);
   });
 }
 

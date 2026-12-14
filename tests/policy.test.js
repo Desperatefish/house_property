@@ -21,11 +21,11 @@ test('GJJ policy cap handles family/single/float/talent ticket', () => {
   assert.equal(invalidSecondHand.ticketInvalidForSecondHand, true);
 });
 
-test('calcGjjAbilityQuota uses 0.2 repayment ratio formula', () => {
-  // 单人基数 10000 * 0.2 * 12 * 30 = 72万
-  assert.equal(np.calcGjjAbilityQuota({ base1: 10000, base2: 0, years: 30 }), 72);
-  // 夫妻合计 15000 * 0.2 * 12 * 30 = 108万
-  assert.equal(np.calcGjjAbilityQuota({ base1: 9000, base2: 6000, years: 30 }), 108);
+test('calcGjjAbilityQuota uses 0.45 repayment ratio formula', () => {
+  // 单人基数 10000 * 0.45 * 12 * 30 = 162万
+  assert.equal(np.calcGjjAbilityQuota({ base1: 10000, base2: 0, years: 30 }), 162);
+  // 夫妻合计 6000 + 3000 = 9000 -> 9000 * 0.45 * 12 * 30 = 145.8万
+  assert.equal(np.calcGjjAbilityQuota({ base1: 3000, base2: 6000, years: 30 }), 145.8);
   assert.equal(np.calcGjjAbilityQuota({ base1: 0, base2: 0, years: 30 }), null);
 });
 
@@ -132,4 +132,163 @@ test('calcMaxAffordablePrice estimates maximum house price from down, gjj and mo
   });
   assert.equal(downLimited.limitedBy, 'down');
   assert.equal(downLimited.maxPriceWan, 133);
+});
+
+test('simulateLoanWithPrepay matches no-prepay baseline and clears commercial loan early with prepay', () => {
+  const base30 = np.calcLoanSchedule({ gjjLoan: 100, bizLoan: 65, gjjRate: 2.6, bizRate: 3.05, years: 30, method: '1' });
+  const simZero = np.simulateLoanWithPrepay({ gjjLoan: 100, bizLoan: 65, gjjRate: 2.6, bizRate: 3.05, years: 30, annualPrepayWan: 0 });
+  assert.ok(Math.abs(simZero.totalInterest - base30.totalInterest) < 5);
+  assert.equal(simZero.actualYears, 30);
+
+  const simPrepay = np.simulateLoanWithPrepay({ gjjLoan: 100, bizLoan: 65, gjjRate: 2.6, bizRate: 3.05, years: 30, annualPrepayWan: 5 });
+  assert.ok(simPrepay.bizPayoffYears < 11);
+  assert.ok(simPrepay.actualYears < 20);
+  assert.ok(simPrepay.totalInterest < simZero.totalInterest - 250000);
+});
+
+test('simulatePlanCashflow matches calcLoanSchedule at zero prepay and equalizes total payoff under 100% surplus prepay', () => {
+  const b1 = np.calcLoanSchedule({ gjjLoan: 100, bizLoan: 65, gjjRate: 2.6, bizRate: 3.05, years: 30, method: '1' });
+  const s1 = np.simulatePlanCashflow({ gjjLoan: 100, bizLoan: 65, gjjRate: 2.6, bizRate: 3.05, years: 30, method: '1', prepaySharePct: 0 });
+  assert.ok(Math.abs(s1.totalInterest - b1.totalInterest) < 5);
+
+  const b2 = np.calcLoanSchedule({ gjjLoan: 100, bizLoan: 65, gjjRate: 2.6, bizRate: 3.05, years: 30, method: '2' });
+  const s2 = np.simulatePlanCashflow({ gjjLoan: 100, bizLoan: 65, gjjRate: 2.6, bizRate: 3.05, years: 30, method: '2', prepaySharePct: 0 });
+  assert.ok(Math.abs(s2.totalInterest - b2.totalInterest) < 5);
+
+  const f30 = np.simulatePlanCashflow({
+    gjjLoan: 100, bizLoan: 65, years: 30, method: '1',
+    totalAfterTax: 18000, gjjMonthlyInflow: 1770, livingCostMonthly: 9000, prepaySharePct: 100
+  });
+  const f20 = np.simulatePlanCashflow({
+    gjjLoan: 100, bizLoan: 65, years: 20, method: '1',
+    totalAfterTax: 18000, gjjMonthlyInflow: 1770, livingCostMonthly: 9000, prepaySharePct: 100
+  });
+  assert.equal(f30.actualYears, 16);
+  assert.equal(f20.actualYears, 16);
+  assert.ok(f30.bizPayoffYears < f20.bizPayoffYears);
+  assert.ok(Math.abs(f30.totalInterest - f20.totalInterest) < 5000);
+
+  // 验证三种提前还款频率开关：凑满1万就还 < 每半年1次 < 每年1次
+  const freqYearly = np.simulatePlanCashflow({
+    gjjLoan: 100, bizLoan: 65, years: 30, method: '1',
+    totalAfterTax: 18000, gjjMonthlyInflow: 1770, livingCostMonthly: 5000, prepaySharePct: 50, prepayFreq: 'yearly'
+  });
+  const freqHalf = np.simulatePlanCashflow({
+    gjjLoan: 100, bizLoan: 65, years: 30, method: '1',
+    totalAfterTax: 18000, gjjMonthlyInflow: 1770, livingCostMonthly: 5000, prepaySharePct: 50, prepayFreq: 'half'
+  });
+  const freq10k = np.simulatePlanCashflow({
+    gjjLoan: 100, bizLoan: 65, years: 30, method: '1',
+    totalAfterTax: 18000, gjjMonthlyInflow: 1770, livingCostMonthly: 5000, prepaySharePct: 50, prepayFreq: 'every10k'
+  });
+  assert.ok(freq10k.totalInterest < freqHalf.totalInterest);
+  assert.ok(freqHalf.totalInterest < freqYearly.totalInterest);
+});
+
+test('evaluateLoanPlans compares all 4 plans fairly with shared household cashflow', () => {
+  // 场景1：夫妻基数合计 6200（30年刚好100.4W封顶100W，25年缩水到83.7W，20年缩水到67W）=> 应推荐 30年等额本息
+  const midIncome = np.evaluateLoanPlans({
+    fixedPriceWan: 215,
+    downPaymentWan: 50,
+    gjjCapMode: 'family:none',
+    base1: 3500,
+    base2: 2700,
+    gjjRatio1: 10,
+    gjjRatio2: 10,
+    afterTax1: 9500,
+    afterTax2: 5500,
+    prepaySharePct: 0
+  });
+  assert.equal(midIncome.totalLoanWan, 165);
+  assert.equal(midIncome.gjjMonthlyInflow, 1240);
+  assert.equal(midIncome.plans.length, 7);
+  assert.ok(midIncome.plans.some((p) => p.id === '25y_prin'));
+  assert.ok(midIncome.plans.some((p) => p.id === '20y_prin'));
+  const mix30 = midIncome.plans.find((p) => p.id === '30y_mix');
+  assert.ok(mix30 && mix30.hasMixedMethod);
+  assert.equal(midIncome.recommendedId, '30y_eq');
+
+  const p30 = midIncome.plans.find((p) => p.id === '30y_eq');
+  const p30p = midIncome.plans.find((p) => p.id === '30y_prin');
+  assert.ok(mix30.noPrepayInterestWan < p30.noPrepayInterestWan);
+  assert.ok(mix30.noPrepayInterestWan > p30p.noPrepayInterestWan);
+  const p25 = midIncome.plans.find((p) => p.id === '25y_eq');
+  const p20 = midIncome.plans.find((p) => p.id === '20y_eq');
+  assert.equal(p30.gjjLoanWan, 100);
+  assert.equal(p25.gjjLoanWan, 83.7);
+  assert.equal(p25.gjjLostWan, 16.3);
+  assert.equal(p20.gjjLoanWan, 67);
+  assert.equal(p20.gjjLostWan, 33);
+  assert.equal(p30.netCashMonthly, p30.firstMonthly - 1240);
+
+  // 场景2A：双边月缴存额反推(1000+1000, 税后12000+6000)，若完全不提前还(prepaySharePct=0) => 25年净省14.33W胜出
+  const dualNoPrepay = np.evaluateLoanPlans({
+    fixedPriceWan: 215,
+    downPaymentWan: 50,
+    gjjCapMode: 'family:none',
+    dualGjj1: 1000,
+    dualGjj2: 1000,
+    gjjRatio1: 10,
+    gjjRatio2: 10,
+    afterTax1: 12000,
+    afterTax2: 6000,
+    livingCostMonthly: 5000,
+    prepaySharePct: 0
+  });
+  assert.equal(dualNoPrepay.baseTotal, 10000);
+  assert.equal(dualNoPrepay.gjjMonthlyInflow, 2000);
+  assert.equal(dualNoPrepay.recommendedId, '25y_eq');
+  assert.equal(dualNoPrepay.plans.find((p) => p.id === '25y_eq').gjjLoanWan, 100);
+
+  // 场景2B：同一夫妻若把 100% 剩余现金流都提前还商贷 => 30年等额本息在同总利息(~39W)下压力最小且最早清商贷，30y_eq 绝对占优
+  const dualFair100 = np.evaluateLoanPlans({
+    fixedPriceWan: 215,
+    downPaymentWan: 50,
+    gjjCapMode: 'family:none',
+    dualGjj1: 1000,
+    dualGjj2: 1000,
+    gjjRatio1: 10,
+    gjjRatio2: 10,
+    afterTax1: 12000,
+    afterTax2: 6000,
+    livingCostMonthly: 5000,
+    prepaySharePct: 100
+  });
+  assert.equal(dualFair100.recommendedId, '30y_eq');
+  assert.ok(dualFair100.plans.every((p) => p.surplusAfterLiving > 0));
+
+  // 场景3：高基数 + 高税后且完全不提前还 => 20年满额100W且净占比轻松，推荐20年省息
+  const highIncome = np.evaluateLoanPlans({
+    fixedPriceWan: 215,
+    downPaymentWan: 50,
+    gjjCapMode: 'family:none',
+    base1: 15000,
+    base2: 12000,
+    gjjRatio1: 12,
+    gjjRatio2: 12,
+    afterTax1: 16000,
+    afterTax2: 16000,
+    livingCostMonthly: 8000,
+    prepaySharePct: 0
+  });
+  assert.equal(highIncome.recommendedId, '20y_eq');
+  assert.equal(highIncome.winner.gjjLoanWan, 100);
+});
+
+test('evaluateDownPaymentSensitivity compares down payment levels around 50W cleanly', () => {
+  const sens = np.evaluateDownPaymentSensitivity({
+    fixedPriceWan: 215,
+    downPaymentWan: 50,
+    gjjCapMode: 'family:none',
+    base1: 10000,
+    base2: 8000,
+    bizRate: 3.05,
+    cashYieldPct: 2.0
+  });
+  assert.deepEqual(sens.rows.map((r) => r.downWan), [40, 50, 60, 70]);
+  assert.equal(sens.spreadPct, 1.05);
+  assert.equal(sens.annualNetCostPer10W, 1050);
+  const cur = sens.rows.find((r) => r.isCurrent);
+  assert.equal(cur.downWan, 50);
+  assert.equal(cur.totalLoanWan, 165);
 });
